@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AYB Virtual AI Office — 3D Live Workflow Simulator</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Kanit & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Three.js & OrbitControls -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Kanit', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        cyber: {
+                            bg: '#060913',
+                            panel: '#0c1222',
+                            border: '#1e293b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #060913;
+            color: #f8fafc;
+            font-family: 'Kanit', sans-serif;
+            overflow-x: hidden;
+        }
+        #three-container canvas {
+            display: block;
+            width: 100% !important;
+            height: 100% !important;
+            outline: none;
+        }
+        @keyframes rowHighlight {
+            0% { background-color: rgba(16, 185, 129, 0.35); }
+            100% { background-color: rgba(16, 185, 129, 0.06); }
+        }
+        .gsheet-row-new {
+            animation: rowHighlight 1.6s ease-out forwards;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0c1222; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-cyber-bg text-slate-100">
+
+    <!-- 1. TOP CONTROL BAR -->
+    <header class="bg-cyber-panel/95 backdrop-blur border-b border-cyber-border px-4 lg:px-6 py-3 sticky top-0 z-30">
+        <div class="max-w-[1640px] mx-auto flex flex-col gap-3">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-cyan-500/20 shrink-0">
+                        <svg class="w-6 h-6 text-slate-950" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-base sm:text-lg font-bold text-white flex flex-wrap items-center gap-2">
+                            AYB Virtual AI Office — 3D Live Workflow Simulator
+                            <span id="mode-pill" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">3D Simulation + AYB Recovery</span>
+                        </h1>
+                        <p class="text-xs text-slate-400">จำลองห้องทำงาน 3 มิติเสมือนจริงทั้ง 6 ฝ่าย + แผนแก้ปัญหาโดยรวม & AYB Recovery (บริษัท อยุธยา สร้างบ้าน จำกัด)</p>
+                    </div>
+                </div>
+
+                <!-- Controls -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="btn-play" onclick="startSimulation()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm transition active:scale-95 flex items-center gap-1.5 cursor-pointer shadow-lg shadow-emerald-500/20">
+                        <span>▶</span> เริ่มจำลอง (Play)
+                    </button>
+                    <button id="btn-next" onclick="stepNext()" class="px-3 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-xs sm:text-sm transition active:scale-95 flex items-center gap-1.5 cursor-pointer">
+                        <span>⏭</span> ก้าวถัดไป
+                    </button>
+                    <button id="btn-pause" onclick="pauseSimulation()" class="px-3 py-2 rounded-xl bg-amber-600/90 hover:bg-amber-500 text-white font-semibold text-xs sm:text-sm transition active:scale-95 flex items-center gap-1.5 cursor-pointer">
+                        <span>⏸</span> หยุด
+                    </button>
+                    <button id="btn-reset" onclick="resetSimulation()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-medium text-xs sm:text-sm transition active:scale-95 flex items-center gap-1.5 cursor-pointer">
+                        <span>↺</span> รีเซ็ต
+                    </button>
+
+                    <!-- Camera Reset -->
+                    <button onclick="resetCameraView()" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-cyan-500/40 text-cyan-300 font-medium text-xs transition cursor-pointer">
+                        🎥 มุมมองภาพรวม
+                    </button>
+
+                    <!-- Speed toggle -->
+                    <div class="flex items-center bg-slate-900 border border-slate-700 rounded-xl p-1 text-xs">
+                        <button id="speed-1x" onclick="setSpeed(1)" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 font-mono cursor-pointer">1x</button>
+                        <button id="speed-2x" onclick="setSpeed(2)" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white border border-transparent font-mono cursor-pointer">2x</button>
+                    </div>
+
+                    <div class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 font-mono text-xs text-amber-300">
+                        Step <span id="step-counter">0</span>/6
+                    </div>
+                </div>
+            </div>
+
+            <!-- Scenario Selector Row -->
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2 pt-2 border-t border-slate-800/80">
+                <span class="text-xs font-medium text-slate-400 shrink-0">เลือกสถานการณ์จำลอง:</span>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2 flex-1">
+                    <button id="scenario-btn-1" onclick="selectScenario(1)" class="text-left px-3 py-2 rounded-xl border text-xs transition cursor-pointer bg-cyan-500/15 border-cyan-400 text-cyan-100 font-medium">
+                        1) ลูกค้าใหม่ทักขอสร้างบ้าน AYB Resort House + เช็กหน้างานสุขุมวิท 18 ควบคู่กัน
+                    </button>
+                    <button id="scenario-btn-2" onclick="selectScenario(2)" class="text-left px-3 py-2 rounded-xl border text-xs transition cursor-pointer bg-slate-900 border-slate-700 text-slate-300 hover:border-slate-500">
+                        2) หน้างานสุขุมวิท 18 ดีเลย์จากฝนตก/คิววัสดุ ต้องไล่เช็ก 5M และแก้แผนข้ามฝ่าย
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="flex-1 max-w-[1640px] w-full mx-auto p-4 lg:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+        
+        <!-- LEFT/CENTER: 3D OFFICE STAGE + LIVE CASE & GSHEET SYNC (8 cols) -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-4">
+            
+            <!-- 3D Viewport Container -->
+            <div class="relative rounded-2xl border border-slate-700/80 bg-[#050811] overflow-hidden shadow-2xl h-[430px] sm:h-[470px]">
+                <div class="absolute top-3 left-3 right-3 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+                    <span class="text-[11px] font-mono text-cyan-300 bg-slate-950/85 backdrop-blur px-3 py-1 rounded-full border border-slate-700">
+                        🖱️ ลากเมาส์หมุน 360° • เลื่อนลูกกลิ้งซูม • คลิกที่โต๊ะ 3D เพื่อดูงานฝ่ายนั้น
+                    </span>
+                    <span id="active-payload-badge" class="text-[11px] font-mono text-emerald-300 bg-emerald-950/90 backdrop-blur px-3 py-1 rounded-full border border-emerald-500/40">
+                        พร้อมจำลองห้องทำงาน 3 มิติ...
+                    </span>
+                </div>
+
+                <div id="three-container" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+
+                <!-- Overlay Bottom Quick Desk Jump Bar -->
+                <div class="absolute bottom-3 left-3 right-3 z-10 flex flex-wrap items-center justify-center gap-1.5">
+                    <button onclick="focusDesk('sales', true)" id="pill-sales" class="px-2.5 py-1 rounded-lg bg-slate-950/90 hover:bg-cyan-950/80 border border-cyan-500/40 text-[11px] text-cyan-200 cursor-pointer transition">1. Sales</button>
+                    <button onclick="focusDesk('design', true)" id="pill-design" class="px-2.5 py-1 rounded-lg bg-slate-950/90 hover:bg-violet-950/80 border border-violet-500/40 text-[11px] text-violet-200 cursor-pointer transition">2. Design & Law</button>
+                    <button onclick="focusDesk('pm', true)" id="pill-pm" class="px-2.5 py-1 rounded-lg bg-slate-950/90 hover:bg-emerald-950/80 border border-emerald-500/40 text-[11px] text-emerald-200 cursor-pointer transition">3. PM & BOQ (5M)</button>
+                    <button onclick="focusDesk('site', true)" id="pill-site" class="px-2.5 py-1 rounded-lg bg-slate-950/90 hover:bg-amber-950/80 border border-amber-500/40 text-[11px] text-amber-200 cursor-pointer transition">4. Site Eng (5M)</button>
+                    <button onclick="focusDesk('cm', true)" id="pill-cm" class="px-2.5 py-1 rounded-lg bg-slate-950/90 hover:bg-amber-950/80 border border-amber-400/40 text-[11px] text-amber-100 cursor-pointer transition">6. Senior CM (5M)</button>
+                    <button onclick="focusDesk('backoffice', true)" id="pill-backoffice" class="px-2.5 py-1 rounded-lg bg-slate-950/90 hover:bg-rose-950/80 border border-rose-500/40 text-[11px] text-rose-200 cursor-pointer transition">5. Back Office</button>
+                </div>
+            </div>
+
+            <!-- REAL-WORLD INPUT & GOOGLE SHEETS SYNC PANEL -->
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+                <!-- Part A: ป้อนเหตุการณ์จริง / วิเคราะห์จาก Daily Report & Progress -->
+                <div class="xl:col-span-7 rounded-2xl bg-cyber-panel border border-cyan-500/35 p-4 space-y-2.5 shadow-lg">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="text-xs sm:text-sm font-bold text-cyan-300">⚡ ป้อนสถานการณ์จริง / วิเคราะห์ความล่าช้า (Daily Report & Progress)</h3>
+                        <span class="text-[10px] font-mono text-slate-400">LIVE CASE ENGINE</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <select id="live-project-id" class="rounded-xl bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-white outline-none focus:border-cyan-400">
+                            <option value="sukhumvit18">สุขุมวิท 18 (บ้านคุณกิตติ)</option>
+                            <option value="jamchan">โครงการบ้านแจ่มจันทร์</option>
+                            <option value="saphankhiao">โครงการสะพานเขียว กทม.</option>
+                            <option value="thonglor">โครงการบ้านทองหล่อ</option>
+                        </select>
+                        <input id="live-plan-pct" type="number" min="0" max="100" step="0.5" value="48" placeholder="แผน %" class="rounded-xl bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-white outline-none focus:border-cyan-400" title="ความคืบหน้าตามแผน (%)">
+                        <input id="live-actual-pct" type="number" min="0" max="100" step="0.5" value="43" placeholder="ทำได้จริง %" class="rounded-xl bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-white outline-none focus:border-cyan-400" title="ความคืบหน้าจริง (%)">
+                    </div>
+
+                    <textarea id="live-case-text" rows="2" placeholder="วางข้อความรายงานประจำวัน / ปัญหาหน้างาน / ความล่าช้าจาก Progress เช่น: ฝนตกช่วงบ่าย รถโม่ปูนมาช้า 3 ชม. ความคืบหน้าช้ากว่าแผน 5% ช่างเหล็กสลับทำในร่ม..." class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white outline-none focus:border-cyan-400 resize-none"></textarea>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <button onclick="runLiveCaseAnalysis()" class="px-3.5 py-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs transition cursor-pointer">
+                            ⚡ วิเคราะห์ & วิ่ง 6 โต๊ะ
+                        </button>
+                        <span id="live-analysis-summary" class="text-[11px] text-amber-300 font-mono">พร้อมวิเคราะห์ข้อมูลจริง</span>
+                    </div>
+                </div>
+
+                <!-- Part B: ดึงข้อมูลจริงจาก Google Sheets (Apps Script / CSV) -->
+                <div class="xl:col-span-5 rounded-2xl bg-cyber-panel border border-emerald-500/35 p-4 space-y-2.5 shadow-lg">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="text-xs sm:text-sm font-bold text-emerald-300">🔗 ซิงก์ข้อมูลจริงจากชีตกลาง</h3>
+                        <span class="text-[10px] font-mono text-slate-400">GSHEET / CSV</span>
+                    </div>
+                    <input id="gsheet-live-url" type="text" placeholder="วางลิงก์ Apps Script (/exec) หรือ CSV ของ Daily_Report / Progress..." class="w-full rounded-xl bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-white outline-none focus:border-emerald-400">
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="btn-pull-live-sheet" onclick="pullLiveSheetData()" class="py-1.5 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold cursor-pointer">
+                            ⬇ ดึงชีตจริง & วิเคราะห์
+                        </button>
+                        <button onclick="loadSampleRealSheetRows()" class="py-1.5 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-medium cursor-pointer">
+                            📋 โหลดข้อมูลจริงตัวอย่าง
+                        </button>
+                    </div>
+                    <p id="live-sheet-status" class="text-[11px] text-slate-400">ดึงแถวล่าสุดจาก Daily_Report / Progress เพื่อวิเคราะห์ความล่าช้า</p>
+                </div>
+            </div>
+
+            <!-- OVERALL ACTION PLAN & RECOVERY CHECKLIST + AYB RECOVERY -->
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+                <!-- กล่องสรุปแนวทางแก้ปัญหาโดยรวม (Overall Action Plan & Recovery Checklist) -->
+                <div class="xl:col-span-7 rounded-2xl bg-cyber-panel border border-amber-500/40 p-4 space-y-3 shadow-lg">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
+                        <div>
+                            <h3 class="text-xs sm:text-sm font-bold text-amber-300">📋 สรุปแนวทางแก้ปัญหาโดยรวม (Overall Action Plan & Recovery Checklist)</h3>
+                            <p id="action-plan-meta" class="text-[11px] text-slate-400">สร้างแผนแก้ปัญหาแบบรวมศูนย์อัตโนมัติเมื่อกดวิเคราะห์</p>
+                        </div>
+                        <span id="recovery-horizon-badge" class="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-200 border border-amber-500/35">Recovery: -</span>
+                    </div>
+                    <div id="overall-action-checklist" class="space-y-2 text-xs">
+                        <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3 text-slate-400">
+                            กด <strong class="text-cyan-300">⚡ วิเคราะห์ & วิ่ง 6 โต๊ะ</strong> หรือ <strong class="text-emerald-300">⬇ ดึงชีตจริง & วิเคราะห์</strong> เพื่อสร้างรายการแก้ปัญหาและเช็กลิสต์ติดตามแบบรวมศูนย์อัตโนมัติครับ
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ระบบ AYB Recovery: สรุปปัญหาและวิธีการแก้ปัญหา -->
+                <div class="xl:col-span-5 rounded-2xl bg-cyber-panel border border-rose-500/35 p-4 space-y-3 shadow-lg">
+                    <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-2">
+                        <div>
+                            <h3 class="text-xs sm:text-sm font-bold text-rose-300">🛠️ ระบบ AYB Recovery — สรุปปัญหาและวิธีแก้</h3>
+                            <p class="text-[11px] text-slate-400">จับคู่ปัญหาหน้างาน/ความล่าช้ากับแนวทางแก้ไขที่เป็นรูปธรรม</p>
+                        </div>
+                        <a href="https://teeayb-sys.github.io/5m/" target="_blank" rel="noopener noreferrer" class="text-[11px] font-mono px-2 py-0.5 rounded-lg bg-amber-500/15 text-amber-200 border border-amber-500/40 hover:bg-amber-500/25 transition">
+                            5M ↗
+                        </a>
+                    </div>
+                    <div id="ayb-recovery-matrix" class="space-y-2 text-xs max-h-[260px] overflow-y-auto pr-1"></div>
+                </div>
+            </div>
+
+            <!-- 4. GOOGLE SHEETS SYNC SIMULATOR -->
+            <div class="rounded-2xl bg-cyber-panel border border-emerald-500/35 overflow-hidden shadow-lg">
+                <div class="px-4 py-2.5 bg-slate-900/90 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <h3 class="text-xs sm:text-sm font-bold text-emerald-300 font-mono">Google Sheets Central Sync Simulator (`Daily_Report` & `Progress`)</h3>
+                    </div>
+                    <span id="gsheet-sync-count" class="text-[11px] font-mono text-slate-400">0 แถวใหม่ที่ซิงก์</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-slate-950/90 text-slate-400 font-mono border-b border-slate-800">
+                                <th class="py-2 px-3">tab</th>
+                                <th class="py-2 px-3">report_date</th>
+                                <th class="py-2 px-3">project_id</th>
+                                <th class="py-2 px-3">work_summary</th>
+                                <th class="py-2 px-3">issue_delay</th>
+                            </tr>
+                        </thead>
+                        <tbody id="gsheet-tbody" class="divide-y divide-slate-800/80 text-slate-300">
+                            <tr class="text-slate-500 italic">
+                                <td colspan="5" class="py-4 px-3 text-center">รอข้อมูลอัปเดตสดเมื่อถึงคิวโต๊ะ 4 (Site Engineer) และโต๊ะ 6 (Senior CM) หรือกดดึงชีตจริง...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- 3. RIGHT LIVE DETAIL PANEL (4/5 cols) -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col bg-cyber-panel border border-cyber-border rounded-2xl overflow-hidden shadow-xl">
+            <div class="p-4 bg-slate-900/80 border-b border-slate-800">
+                <span id="detail-badge" class="inline-block text-[11px] font-mono px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 mb-1">READY</span>
+                <h2 id="detail-title" class="text-lg font-bold text-white">เลือกสถานการณ์แล้วกด "เริ่มจำลอง"</h2>
+                <p id="detail-role" class="text-xs text-slate-400 mt-0.5">คลิกที่โต๊ะ 3 มิติหรือกด Play เพื่อดูการทำงานของแต่ละฝ่าย</p>
+                
+                <!-- Linked GitHub App Buttons -->
+                <div class="mt-3">
+                    <span class="block text-[11px] text-slate-400 mb-1.5">ระบบ GitHub Pages ที่เชื่อมกับโต๊ะนี้:</span>
+                    <div id="detail-links" class="flex flex-wrap gap-1.5">
+                        <span class="text-[11px] text-slate-500 italic">ยังไม่ได้เลือกโต๊ะ</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 flex-1 flex flex-col gap-3.5 overflow-y-auto max-h-[680px]">
+                <div class="rounded-xl bg-slate-950 border border-slate-800 p-3">
+                    <div class="text-[11px] font-semibold text-cyan-300 mb-1">📥 ข้อมูลที่รับเข้ามา (Input)</div>
+                    <p id="detail-input" class="text-xs text-slate-300 leading-relaxed whitespace-pre-wrap">-</p>
+                </div>
+
+                <div class="rounded-xl bg-slate-950 border border-amber-500/30 p-3">
+                    <div class="text-[11px] font-semibold text-amber-300 mb-1">⚙️ การทำงาน / วิเคราะห์ของโต๊ะนี้</div>
+                    <p id="detail-process" class="text-xs text-slate-200 leading-relaxed whitespace-pre-wrap">-</p>
+                </div>
+
+                <div class="rounded-xl bg-slate-950 border border-emerald-500/35 p-3">
+                    <div class="text-[11px] font-semibold text-emerald-300 mb-1">📤 ผลลัพธ์ที่ส่งต่อ (Output Payload)</div>
+                    <p id="detail-output" class="text-xs text-emerald-100/90 leading-relaxed whitespace-pre-wrap font-mono">-</p>
+                </div>
+            </div>
+        </aside>
+
+    </main>
+
+    <!-- LIVE TERMINAL LOG -->
+    <footer class="max-w-[1640px] w-full mx-auto px-4 lg:px-5 pb-4">
+        <div class="bg-[#04070f] border border-slate-800 rounded-xl overflow-hidden shadow-lg">
+            <div class="px-4 py-1.5 bg-slate-900/90 border-b border-slate-800 flex items-center justify-between">
+                <span class="text-xs font-mono text-slate-400">AYB-3D-SIMULATOR // Live Pipeline Terminal Log</span>
+                <button onclick="clearLogs()" class="text-[11px] font-mono text-slate-500 hover:text-slate-300 cursor-pointer">clear</button>
+            </div>
+            <div id="live-log" class="p-3 h-28 overflow-y-auto font-mono text-xs space-y-1 text-slate-300">
+                <div class="text-emerald-400">[3D SYSTEM] โหลดห้องทำงานเสมือนจริง 3 มิติทั้ง 6 ฝ่าย + Overall Action Plan + AYB Recovery เรียบร้อยครับ</div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const LIVE_SHEET_URL_KEY = 'ayb_3d_live_sheet_url_v1';
+        const order = ['sales', 'design', 'pm', 'site', 'cm', 'backoffice'];
+
+        const githubLinks = {
+            sales: [{ label: 'AYB Resort House (new1.html)', url: 'https://teeayb-sys.github.io/AYB/new1.html' }],
+            design: [{ label: 'Law (ตรวจผังเมือง/ระยะร่น)', url: 'https://teeayb-sys.github.io/law/' }],
+            pm: [
+                { label: 'AYB Planner', url: 'https://teeayb-sys.github.io/AYB_PLANNER/' },
+                { label: 'Cashflow', url: 'https://teeayb-sys.github.io/cashflow/' },
+                { label: 'AYB 5M (บริหาร 5M)', url: 'https://teeayb-sys.github.io/5m/' }
+            ],
+            site: [
+                { label: 'Daily Report', url: 'https://teeayb-sys.github.io/daily_report/' },
+                { label: 'Progress', url: 'https://teeayb-sys.github.io/progress/' },
+                { label: 'AYB 5M (บริหาร 5M)', url: 'https://teeayb-sys.github.io/5m/' }
+            ],
+            cm: [
+                { label: 'Progress', url: 'https://teeayb-sys.github.io/progress/' },
+                { label: 'AYB Planner', url: 'https://teeayb-sys.github.io/AYB_PLANNER/' },
+                { label: 'Cashflow', url: 'https://teeayb-sys.github.io/cashflow/' },
+                { label: 'AYB 5M (บริหาร 5M)', url: 'https://teeayb-sys.github.io/5m/' }
+            ],
+            backoffice: [
+                { label: 'Daily Report', url: 'https://teeayb-sys.github.io/daily_report/' },
+                { label: 'Progress', url: 'https://teeayb-sys.github.io/progress/' },
+                { label: 'Cashflow', url: 'https://teeayb-sys.github.io/cashflow/' }
+            ]
+        };
+
+        const aybRecoveryPlaybook = [
+            {
+                code: 'REC-01 • Material & Machine',
+                problem: 'ฝนตก / รถโม่คอนกรีตหรือวัสดุเข้าหน้างานล่าช้า',
+                solution: 'สลับทีมช่างทำงานในร่ม (ผูกเหล็ก/เตรียมแบบ) ล็อกคิวคอนกรีตรอบเช้าสุดวันถัดไป และยืนยันผู้ส่งสำรอง',
+                owner: 'Site Eng + PM/BOQ (5M)'
+            },
+            {
+                code: 'REC-02 • Man & Method',
+                problem: 'รออนุมัติแบบ/วัสดุ (RFA/RFI) หรือตรวจรับงาน/แก้งานซ้ำ',
+                solution: 'เร่งปิดรายการค้างอนุมัติล่วงหน้า 48 ชม. จัดคิวตรวจ QC ก่อนเท และแยกชุดงานแก้งานไม่ให้ขวางงานงวดถัดไป',
+                owner: 'Design/Law + Senior CM'
+            },
+            {
+                code: 'REC-03 • Money & Progress',
+                problem: 'ความคืบหน้าจริงต่ำกว่าแผน (S-Curve ล่าช้า) กระทบงวดเบิก',
+                solution: 'กำหนดกรอบวันดึงแผนกลับ (Recovery Days) เทียบ Cashflow 13 สัปดาห์ และอัปเดตสถานะให้ลูกค้าอย่างโปร่งใส',
+                owner: 'Senior CM + Sales + Back Office'
+            }
+        ];
+
+        function renderRecoveryPlaybook() {
+            const box = document.getElementById('ayb-recovery-matrix');
+            if (!box) return;
+            box.innerHTML = aybRecoveryPlaybook.map(item => `
+                <div class="rounded-xl bg-slate-950/90 border border-slate-800 p-2.5 space-y-1">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-mono text-[11px] text-rose-300 font-semibold">${item.code}</span>
+                        <span class="text-[10px] text-cyan-300 font-mono">${item.owner}</span>
+                    </div>
+                    <p class="text-slate-200"><strong class="text-amber-300">ปัญหา:</strong> ${item.problem}</p>
+                    <p class="text-slate-300"><strong class="text-emerald-300">วิธีแก้:</strong> ${item.solution}</p>
+                </div>
+            `).join('');
+        }
+
+        function renderOverallActionPlan({ projectId, planPct, actualPct, diff, bottlenecks, recoveryDays, rawText }) {
+            const listEl = document.getElementById('overall-action-checklist');
+            const metaEl = document.getElementById('action-plan-meta');
+            const badgeEl = document.getElementById('recovery-horizon-badge');
+
+            const tasks = [];
+            if (bottlenecks.includes('Material') || bottlenecks.includes('Machine')) {
+                tasks.push({
+                    tag: '5M: Material/Machine',
+                    owner: 'Site Eng + PM/BOQ',
+                    text: `ล็อกคิววัสดุ/รถโม่รอบเช้าและสลับทีมช่างทำงานในร่มสำหรับ ${projectId} เพื่อลดเวลาเสียเปล่า`
+                });
+            }
+            if (bottlenecks.includes('Man')) {
+                tasks.push({
+                    tag: '5M: Man',
+                    owner: 'Site Eng + Senior CM',
+                    text: `จัดสรรกำลังคน/ชุดช่างเสริมในจุดคอขวดและเช็กยอดช่างเข้างานรายวันใน AYB 5M`
+                });
+            }
+            if (bottlenecks.includes('Method')) {
+                tasks.push({
+                    tag: '5M: Method',
+                    owner: 'Design/Law + Senior CM',
+                    text: `เคลียร์รายการ RFA/RFI และตรวจ QC ล่วงหน้าก่อนเริ่มงานงวดถัดไปเพื่อลดการแก้งานซ้ำ`
+                });
+            }
+            if (bottlenecks.includes('Money') || diff < 0) {
+                tasks.push({
+                    tag: '5M: Money & Progress',
+                    owner: 'Senior CM + PM/BOQ',
+                    text: `ปรับแผนดึงความคืบหน้ากลับ (${diff >= 0 ? '+' : ''}${diff}%) ภายใน ${recoveryDays || 2} วัน และตรวจผลกระทบต่อ Cashflow / งวดเบิก`
+                });
+            }
+            tasks.push({
+                tag: 'Client & Hub',
+                owner: 'Sales + Back Office',
+                text: `อัปเดตสถานะงานให้เจ้าของโครงการทราบอย่างชัดเจนและสรุปเช็กลิสต์รออนุมัติผู้บริหาร`
+            });
+
+            metaEl.textContent = `โครงการ ${projectId} • แผน ${planPct}% / จริง ${actualPct}% (${diff >= 0 ? '+' : ''}${diff}%) • จุด 5M: ${bottlenecks.join(', ')}`;
+            badgeEl.textContent = diff < 0 ? `Recovery: ${recoveryDays} วัน` : 'Status: On Track';
+
+            listEl.innerHTML = tasks.map((t, idx) => `
+                <label class="flex items-start gap-2.5 rounded-xl bg-slate-950/90 border border-slate-800 p-2.5 cursor-pointer hover:border-amber-500/40 transition">
+                    <input type="checkbox" class="mt-0.5 accent-amber-400 rounded cursor-pointer">
+                    <div class="flex-1 space-y-0.5">
+                        <div class="flex flex-wrap items-center justify-between gap-1 text-[11px] font-mono">
+                            <span class="text-amber-300 font-semibold">#${idx + 1} [${t.tag}]</span>
+                            <span class="text-emerald-300">${t.owner}</span>
+                        </div>
+                        <p class="text-slate-200 leading-snug">${t.text}</p>
+                    </div>
+                </label>
+            `).join('');
+        }
+
+        const scenarios = {
+            1: {
+                name: 'ลูกค้าใหม่ทักขอสร้างบ้าน AYB Resort House + เช็กหน้างานสุขุมวิท 18 ควบคู่กัน',
+                steps: {
+                    sales: {
+                        badge: 'AGENT 01 // SALES',
+                        title: 'Sales & Content (น้องการตลาด)',
+                        role: 'รับลูกค้าใหม่, ดึงข้อมูลบ้านตัวอย่าง และส่งต่อโจทย์ให้ทีมออกแบบ',
+                        input: 'แชตลูกค้า: "สนใจสร้างบ้านสไตล์ AYB Resort House บนที่ดินทำเลใกล้สุขุมวิท ขอดูแนวคิดแบบบ้านและขั้นตอนประเมินราคาครับ"',
+                        process: 'เปิดหน้า AYB Resort House (new1.html) ดึงจุดเด่นดีไซน์สไตล์รีสอร์ท พื้นที่ใช้สอย และสเปกมาตรฐาน พร้อมร่างคำตอบต้อนรับลูกค้า',
+                        output: '{\n  "lead_type": "AYB Resort House",\n  "location_hint": "ใกล้สุขุมวิท",\n  "next_desk": "AGENT 02 (Design & Law)"\n}'
+                    },
+                    design: {
+                        badge: 'AGENT 02 // DESIGN & LAW',
+                        title: 'Design & Law (วิศวกรออกแบบ)',
+                        role: 'เช็กข้อกำหนดระยะร่น ผังเมือง และสรุปสเปกเบื้องต้น',
+                        input: 'Payload จาก AGENT 01: ลูกค้าสนใจ AYB Resort House ทำเลใกล้สุขุมวิท',
+                        process: 'เปิดระบบ Law (law/) เช็กเงื่อนไขระยะร่นอาคารพักอาศัย (ผนังมีช่องเปิด ≥ 2.00 ม., พื้นที่ว่าง ≥ 30%) และจัดทำพรอมต์ภาพเรนเดอร์แนวคิด',
+                        output: '{\n  "setback_check": "PASS (เบื้องต้น)",\n  "concept": "Modern Tropical Resort 2 ชั้น",\n  "next_desk": "AGENT 03 (PM & BOQ)"\n}'
+                    },
+                    pm: {
+                        badge: 'AGENT 03 // PM & BOQ',
+                        title: 'PM & BOQ (คุมงาน & ถอดแบบ/ราคา)',
+                        role: 'ประเมิน BOQ เบื้องต้น เช็กความพร้อม 5M และ Cashflow ควบคู่หน้างานจริง',
+                        input: 'Payload จาก AGENT 02: สเปกแนวคิด Modern Tropical Resort 2 ชั้น',
+                        process: 'เปิด AYB Planner, Cashflow และ AYB 5M จัดโครงสร้าง BOQ หมวดโครงสร้าง/สถาปัตย์ ตรวจความพร้อมทรัพยากร 5M และกระแสเงินสดรองรับงานหน้างานสุขุมวิท 18',
+                        output: '{\n  "boq_status": "พร้อมส่งใบประเมินเบื้องต้น",\n  "5m_readiness": "ตรวจสอบ Man/Material/Money/Method/Machine",\n  "cashflow_ok": true,\n  "sync_site_check": "sukhumvit18"\n}'
+                    },
+                    site: {
+                        badge: 'AGENT 04 // SITE ENGINEER',
+                        title: 'Site Engineer (โครงการสุขุมวิท 18 บ้านคุณกิตติ)',
+                        role: 'บันทึกรายงานประจำวัน ตรวจความพร้อม 5M และซิงก์เข้า Google Sheets กลาง',
+                        input: 'คำสั่งจาก AGENT 03: ขออัปเดตสถานะจริงโครงการสุขุมวิท 18 ควบคู่การวางแผนและเช็ก 5M',
+                        process: 'เปิด Daily Report, Progress และ AYB 5M บันทึกความคืบหน้างานโครงสร้าง 5 ชั้น (ตรวจเหล็กเสริม + เตรียมคิวเทคอนกรีต + เช็ก 5M) และส่งเข้าตารางกลาง Google Sheets',
+                        output: '{\n  "project_id": "sukhumvit18",\n  "qc_status": "ตรวจลูกปูนหนุนเหล็กเรียบร้อย",\n  "5m_check": "พร้อมเทคอนกรีต",\n  "sheet_synced": "Daily_Report"\n}',
+                        sheetRow: {
+                            tab: 'Daily_Report',
+                            date: '2026-12-21',
+                            project_id: 'sukhumvit18',
+                            summary: 'ตรวจเหล็กเสริมและแบบหล่ออาคาร 5 ชั้น พร้อมเทคอนกรีตงวดถัดไป',
+                            delay: 'ปกติ (ตามแผน)'
+                        }
+                    },
+                    cm: {
+                        badge: 'AGENT 06 // SENIOR CM',
+                        title: 'Senior CM (ผู้จัดการวิศวกรบริหารงานก่อสร้างอาวุโส)',
+                        role: 'คุมภาพรวมทุกโครงการ, เทียบ Progress กับ 5M, Planner & Cashflow',
+                        input: 'รายงานหน้างานจาก AGENT 04 + ข้อมูล BOQ/5M/Cashflow จาก AGENT 03',
+                        process: 'ตรวจ Progress และ AYB 5M เทียบแผนแม่บทใน AYB Planner ยืนยันว่ากำลังคน วัสดุ งบ วิธี และเครื่องจักร (5M) รองรับได้ทั้งงานใหม่และโครงการสุขุมวิท 18 พร้อมซิงก์ Progress Snapshot',
+                        output: '{\n  "overall_risk": "LOW",\n  "5m_status": "READY",\n  "action": "เดินหน้าเทคอนกรีตสุขุมวิท 18 และนัดคุยแบบลูกค้าใหม่",\n  "sheet_synced": "Progress"\n}',
+                        sheetRow: {
+                            tab: 'Progress',
+                            date: '2026-12-21',
+                            project_id: 'sukhumvit18',
+                            summary: 'ยืนยันคิวคอนกรีต + จัดสรรทีมช่างรองรับโครงการใหม่ได้ตามแผน',
+                            delay: 'ไม่มีดีเลย์วิกฤต'
+                        }
+                    },
+                    backoffice: {
+                        badge: 'AGENT 05 // BACK OFFICE',
+                        title: 'Back Office (แอดมินหลังบ้าน)',
+                        role: 'รวมรายงานจากทุกโต๊ะเป็นเช็กลิสต์รออนุมัติผู้บริหาร',
+                        input: 'ข้อมูลสรุปครบทั้ง 5 โต๊ะก่อนหน้า (Sales, Design, PM, Site, Senior CM)',
+                        process: 'รวบรวมเอกสารและสร้างเช็กลิสต์สำหรับคุณธีร์: [1] อนุมัติภาพ/ข้อความตอบลูกค้าใหม่ [2] ตรวจ BOQ เบื้องต้น [3] รับทราบ Daily Report สุขุมวิท 18',
+                        output: '{\n  "pipeline_status": "COMPLETED (6/6)",\n  "pending_approval": 3,\n  "ready_for_md": true\n}'
+                    }
+                }
+            },
+            2: {
+                name: 'หน้างานสุขุมวิท 18 ดีเลย์จากฝนตก/คิววัสดุ ต้องไล่เช็ก 5M และแก้แผนข้ามฝ่าย',
+                steps: {
+                    sales: {
+                        badge: 'AGENT 01 // SALES',
+                        title: 'Sales & Content (น้องการตลาด)',
+                        role: 'เตรียมสื่อสารความคืบหน้าและบริหารความคาดหวังลูกค้า',
+                        input: 'แจ้งเตือนหน้างาน: ฝนตกหนักทำให้คิวเทคอนกรีตสุขุมวิท 18 อาจขยับ',
+                        process: 'เตรียมร่างข้อความอัปเดตสถานะเชิงบวกและโปร่งใสให้เจ้าของบ้าน (คุณกิตติ) หากมีการปรับวันเทคอนกรีต',
+                        output: '{\n  "client_comms": "Draft Ready",\n  "tone": "สุภาพ ชัดเจน มืออาชีพ"\n}'
+                    },
+                    design: {
+                        badge: 'AGENT 02 // DESIGN & LAW',
+                        title: 'Design & Law (วิศวกรออกแบบ)',
+                        role: 'ตรวจข้อกำหนดเวลาทำงานในพื้นที่และงานที่สลับทำในร่มได้',
+                        input: 'แจ้งเตือนจากสถานการณ์ฝนตกหน้างานสุขุมวิท 18',
+                        process: 'เปิดระบบ Law ตรวจเงื่อนไขเวลาขนส่ง/เสียงรบกวนในเขตสุขุมวิท เพื่อรองรับแผนเร่งรัดงานชดเชยในวันถัดไป',
+                        output: '{\n  "work_hour_limit": "คุมเสียงและเวลาเข้าซอย",\n  "indoor_task_alt": "งานประกอบเหล็กเสริม"\n}'
+                    },
+                    pm: {
+                        badge: 'AGENT 03 // PM & BOQ',
+                        title: 'PM & BOQ (คุมงาน & ถอดแบบ/ราคา)',
+                        role: 'เช็กจุดคอขวด 5M, แผนเร่งรัดใน Planner และกระทบยอด Cashflow',
+                        input: 'ขอปรับคิวรถโม่ปูนและจัดซื้อวัสดุสำรองกรณีดีเลย์',
+                        process: 'เปิด AYB 5M, AYB Planner และ Cashflow ตรวจหมวด Material/Machine ที่ต่ำกว่าเกณฑ์ ผลกระทบต่อวันเบิกงวดงาน และเตรียมแผนสั่งคอนกรีตล็อตสำรอง',
+                        output: '{\n  "5m_bottleneck": "Material (คิวปูน) & Machine",\n  "cashflow_impact": "เลื่อนงวดรับ 2-3 วัน (รับได้)",\n  "backup_supplier": "พร้อมยืนยันคิว"\n}'
+                    },
+                    site: {
+                        badge: 'AGENT 04 // SITE ENGINEER',
+                        title: 'Site Engineer (โครงการสุขุมวิท 18 บ้านคุณกิตติ)',
+                        role: 'บันทึกปัญหาดีเลย์หน้างาน อัปเดต 5M และซิงก์ Google Sheets',
+                        input: 'ฝนตกหนักช่วงเช้าและคิวรถโม่ปูนเลื่อน 4 ชั่วโมง',
+                        process: 'เปิด Daily Report, Progress และ AYB 5M บันทึกเหตุดีเลย์และปรับคะแนนความพร้อม 5M พร้อมสลับให้ทีมช่างทำเหล็กในพื้นที่ร่มเพื่อลดเวลาสูญเปล่า และซิงก์เข้า Google Sheets',
+                        output: '{\n  "project_id": "sukhumvit18",\n  "issue_delay": "ฝนตกหนัก/คิวปูนเลื่อน",\n  "5m_updated": true,\n  "sheet_synced": "Daily_Report"\n}',
+                        sheetRow: {
+                            tab: 'Daily_Report',
+                            date: '2026-12-21',
+                            project_id: 'sukhumvit18',
+                            summary: 'สลับทีมช่างผูกเหล็กเสริมในร่มแทนงานเทคอนกรีตชั่วคราว',
+                            delay: 'ฝนตกหนัก + คิวคอนกรีตเลื่อน 4 ชม.'
+                        }
+                    },
+                    cm: {
+                        badge: 'AGENT 06 // SENIOR CM',
+                        title: 'Senior CM (ผู้จัดการวิศวกรบริหารงานก่อสร้างอาวุโส)',
+                        role: 'สั่งแผน Recovery Plan ข้ามฝ่ายจากข้อมูล 5M & Progress',
+                        input: 'รายงานดีเลย์และ 5M จาก AGENT 04 + ผลกระทบ Cashflow จาก AGENT 03',
+                        process: 'วิเคราะห์ใน AYB 5M, Progress & Planner ออกคำสั่ง Recovery Plan: ล็อกคิวคอนกรีตรอบเช้าสุดวันพรุ่งนี้ + เพิ่มชุดช่างจี้ปูนเร่งรัด และบันทึกเข้าแท็บ Progress',
+                        output: '{\n  "recovery_plan": "ล็อกคิวเช้ามืด + เพิ่มกำลังคน (5M)",\n  "delay_recovered": "ดึงกลับสู่แผนใน 2 วัน"\n}',
+                        sheetRow: {
+                            tab: 'Progress',
+                            date: '2026-12-21',
+                            project_id: 'sukhumvit18',
+                            summary: 'ออก Recovery Plan: ล็อกคิวปูนรอบเช้า + เพิ่มชุดช่างเร่งงาน',
+                            delay: 'คาดว่าดึงแผนกลับมาได้ภายใน 2 วัน'
+                        }
+                    },
+                    backoffice: {
+                        badge: 'AGENT 05 // BACK OFFICE',
+                        title: 'Back Office (แอดมินหลังบ้าน)',
+                        role: 'รวมรายงานดีเลย์และแผนแก้ไขส่งคุณธีร์อนุมัติ',
+                        input: 'แผนแก้ไขจาก Senior CM + ข้อความแจ้งลูกค้า + ผล Cashflow',
+                        process: 'สรุปชุดตัดสินใจเร่งด่วนสำหรับผู้บริหาร: [1] อนุมัติ Recovery Plan [2] อนุมัติส่งข้อความแจ้งคุณกิตติ [3] ยืนยันคิววัสดุสำรอง',
+                        output: '{\n  "pipeline_status": "COMPLETED (6/6)",\n  "urgent_approval": 3,\n  "ready_for_md": true\n}'
+                    }
+                }
+            }
+        };
+
+        let currentScenario = 1;
+        let currentStep = 0;
+        let isPlaying = false;
+        let playTimer = null;
+        let speedMultiplier = 1;
+        let sheetSyncCount = 0;
+        let activeDeskId = 'sales';
+
+        // ================= REAL-WORLD CASE & PROGRESS ANALYZER =================
+        function detect5MBottlenecks(text, variancePct) {
+            const t = String(text || '').toLowerCase();
+            const bottlenecks = [];
+            if (/ช่าง|คนงาน|โฟร์แมน|แรงงาน|ขาดคน|มาสาย|ลา/.test(t)) bottlenecks.push('Man');
+            if (/ปูน|คอนกรีต|เหล็ก|วัสดุ|โม่|ส่งช้า|ของขาด|ทราย|อิฐ/.test(t)) bottlenecks.push('Material');
+            if (/งบ|เบิก|เงิน|cashflow|ค่าแรง|vo|ต้นทุน/.test(t)) bottlenecks.push('Money');
+            if (/แบบ|rfi|rfa|qc|ขั้นตอน|ตรวจ|ล่าช้า|ช้ากว่าแผน|ดีเลย์|delay/.test(t) || variancePct < -2) bottlenecks.push('Method');
+            if (/เครื่องจักร|นั่งร้าน|เครน|จี้ปูน|รถ|เสีย|ซ่อม/.test(t)) bottlenecks.push('Machine');
+            return bottlenecks.length ? bottlenecks : (variancePct < 0 ? ['Method', 'Material'] : ['None']);
+        }
+
+        function buildDynamicScenarioFromData({ projectId, planPct, actualPct, rawText, dateStr }) {
+            const pNum = Number.isFinite(Number(planPct)) ? Number(planPct) : 48;
+            const aNum = Number.isFinite(Number(actualPct)) ? Number(actualPct) : 43;
+            const diff = Number((aNum - pNum).toFixed(1));
+            const cleanText = String(rawText || '').trim() || `รายงานหน้างาน ${projectId} แผน ${pNum}% ทำได้จริง ${aNum}%`;
+            const bottlenecks = detect5MBottlenecks(cleanText, diff);
+            const isDelayed = diff < 0 || /ฝน|ช้า|ดีเลย์|delay|ปัญหา|ขาด|เลื่อน/.test(cleanText.toLowerCase());
+            const recoveryDays = diff < -5 ? 3 : (isDelayed ? 2 : 0);
+            const today = dateStr || new Date().toISOString().slice(0, 10);
+
+            renderOverallActionPlan({
+                projectId,
+                planPct: pNum,
+                actualPct: aNum,
+                diff,
+                bottlenecks,
+                recoveryDays,
+                rawText: cleanText
+            });
+
+            return {
+                name: `วิเคราะห์จริง [${projectId}]: แผน ${pNum}% / จริง ${aNum}% (${diff >= 0 ? '+' : ''}${diff}%)`,
+                steps: {
+                    sales: {
+                        badge: 'AGENT 01 // SALES',
+                        title: 'Sales & Content (น้องการตลาด)',
+                        role: 'เตรียมสื่อสารสถานะโครงการตามข้อมูลจริงหน้างาน',
+                        input: `ข้อมูลจริง [${projectId}]: ${cleanText}`,
+                        process: isDelayed
+                            ? `ตรวจพบความคืบหน้า ${aNum}% เทียบแผน ${pNum}% (${diff}%) — เตรียมข้อความอัปเดตสถานะเชิงบวกและโปร่งใสให้เจ้าของโครงการ`
+                            : `ความคืบหน้า ${aNum}% เทียบแผน ${pNum}% (${diff >= 0 ? '+' : ''}${diff}%) — เตรียมคอนเทนต์อัปเดตความก้าวหน้างาน`,
+                        output: `{\n  "project_id": "${projectId}",\n  "comms_mode": "${isDelayed ? 'Delay Update' : 'Progress Update'}",\n  "variance_pct": ${diff}\n}`
+                    },
+                    design: {
+                        badge: 'AGENT 02 // DESIGN & LAW',
+                        title: 'Design & Law (วิศวกรออกแบบ)',
+                        role: 'ตรวจเงื่อนไขหน้างานและงานสลับทำตามบริบทจริง',
+                        input: `บริบทจริง: ${cleanText}`,
+                        process: `เปิดระบบ Law (law/) ตรวจข้อจำกัดพื้นที่/เวลาทำงาน และจัดลำดับงานที่ทำต่อเนื่องได้โดยไม่ติดเงื่อนไขพื้นที่`,
+                        output: `{\n  "project_id": "${projectId}",\n  "law_check": "VERIFIED",\n  "work_mode": "${isDelayed ? 'สลับงานในร่ม/เร่งชดเชย' : 'เดินหน้าตามแบบ'}"\n}`
+                    },
+                    pm: {
+                        badge: 'AGENT 03 // PM & BOQ',
+                        title: 'PM & BOQ (คุมงาน & ถอดแบบ/ราคา • 5M)',
+                        role: 'วิเคราะห์จุดคอขวด 5M, แผนงาน และงบประมาณจากข้อมูลจริง',
+                        input: `แผน ${pNum}% | จริง ${aNum}% | รายงาน: ${cleanText}`,
+                        process: `เปิด AYB 5M, AYB Planner และ Cashflow วิเคราะห์จุดคอขวด 5M ได้: [${bottlenecks.join(', ')}] และกระทบยอดงบ/คิววัสดุตามจริง`,
+                        output: `{\n  "project_id": "${projectId}",\n  "planned_pct": ${pNum},\n  "actual_pct": ${aNum},\n  "variance_pct": ${diff},\n  "5m_bottlenecks": ${JSON.stringify(bottlenecks)}\n}`
+                    },
+                    site: {
+                        badge: 'AGENT 04 // SITE ENGINEER',
+                        title: `Site Engineer (${projectId}) • 5M`,
+                        role: 'บันทึกรายงานประจำวันและซิงก์เข้า Google Sheets',
+                        input: cleanText,
+                        process: `เปิด Daily Report, Progress และ AYB 5M บันทึกสรุปหน้างานจริง จุดคอขวด [${bottlenecks.join(', ')}] และซิงก์เข้าแท็บ Daily_Report`,
+                        output: `{\n  "project_id": "${projectId}",\n  "actual_pct": ${aNum},\n  "5m_bottlenecks": ${JSON.stringify(bottlenecks)},\n  "sheet_synced": "Daily_Report"\n}`,
+                        sheetRow: {
+                            tab: 'Daily_Report',
+                            date: today,
+                            project_id: projectId,
+                            summary: `${cleanText.slice(0, 72)} (จริง ${aNum}% / แผน ${pNum}%)`,
+                            delay: isDelayed ? `ต่างจากแผน ${diff}% • 5M: ${bottlenecks.join('/')}` : 'ตามแผน (ไม่มีดีเลย์)'
+                        }
+                    },
+                    cm: {
+                        badge: 'AGENT 06 // SENIOR CM',
+                        title: 'Senior CM (บริหารงานก่อสร้างอาวุโส • 5M)',
+                        role: 'ประเมินความล่าช้าจาก Progress และออก Recovery Plan',
+                        input: `ผลต่าง Progress ${diff}% + จุดคอขวด 5M [${bottlenecks.join(', ')}]`,
+                        process: isDelayed
+                            ? `วิเคราะห์ใน Progress & AYB 5M: ความล่าช้า ${diff}% ควรออก Recovery Plan แก้หมวด [${bottlenecks.join(', ')}] และดึงกลับสู่แผนใน ${recoveryDays} วัน`
+                            : `วิเคราะห์ใน Progress & AYB 5M: งานเดินหน้าได้ตามเป้า (${diff >= 0 ? '+' : ''}${diff}%) คุม 5M ต่อเนื่อง`,
+                        output: `{\n  "project_id": "${projectId}",\n  "risk_level": "${isDelayed ? (diff < -5 ? 'HIGH' : 'MEDIUM') : 'LOW'}",\n  "recovery_days": ${recoveryDays},\n  "5m_action": ${JSON.stringify(bottlenecks)}\n}`,
+                        sheetRow: {
+                            tab: 'Progress',
+                            date: today,
+                            project_id: projectId,
+                            summary: isDelayed
+                                ? `Recovery Plan (${recoveryDays} วัน): แก้จุดคอขวด 5M [${bottlenecks.join(', ')}]`
+                                : `Progress ปกติ (${aNum}% vs แผน ${pNum}%) พร้อมเดินหน้าตามงวด`,
+                            delay: isDelayed ? `ช้ากว่าแผน ${diff}% (เป้าหมายแก้ใน ${recoveryDays} วัน)` : 'ปกติ'
+                        }
+                    },
+                    backoffice: {
+                        badge: 'AGENT 05 // BACK OFFICE',
+                        title: 'Back Office (แอดมินหลังบ้าน)',
+                        role: 'สรุปรายการรออนุมัติจากข้อมูลจริงให้ผู้บริหาร',
+                        input: `สรุปผลวิเคราะห์ทั้ง 5 โต๊ะของ ${projectId}`,
+                        process: `จัดทำเช็กลิสต์อนุมัติสำหรับผู้บริหาร: [1] ตรวจจุดคอขวด 5M (${bottlenecks.join(', ')}) [2] อนุมัติแผน Progress (${aNum}%/${pNum}%) [3] ตรวจบันทึกชีตกลาง`,
+                        output: `{\n  "project_id": "${projectId}",\n  "pipeline_status": "COMPLETED (6/6)",\n  "5m_bottlenecks": ${JSON.stringify(bottlenecks)},\n  "ready_for_md": true\n}`
+                    }
+                }
+            };
+        }
+
+        function runLiveCaseAnalysis() {
+            const projectId = document.getElementById('live-project-id').value;
+            const planPct = document.getElementById('live-plan-pct').value;
+            const actualPct = document.getElementById('live-actual-pct').value;
+            const rawText = document.getElementById('live-case-text').value;
+
+            const dynamicScen = buildDynamicScenarioFromData({ projectId, planPct, actualPct, rawText });
+            scenarios[currentScenario] = dynamicScen;
+
+            const diff = (Number(actualPct) - Number(planPct)).toFixed(1);
+            const bns = detect5MBottlenecks(rawText, Number(diff));
+            document.getElementById('live-analysis-summary').textContent =
+                `วิเคราะห์แล้ว: ต่างจากแผน ${diff >= 0 ? '+' : ''}${diff}% • 5M: ${bns.join(', ')}`;
+            document.getElementById('mode-pill').textContent = '3D Live Case + AYB Recovery';
+
+            resetSimulation();
+            addLog(`[LIVE CASE] วิเคราะห์ข้อมูลจริง ${projectId} (แผน ${planPct}% / จริง ${actualPct}%) จุด 5M: ${bns.join(', ')}`, 'text-cyan-300');
+            startSimulation();
+        }
+
+        function parseSimpleCSV(csvText) {
+            const lines = csvText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            if (lines.length < 2) return [];
+            const splitRow = (row) => {
+                const cells = [];
+                let cur = '';
+                let inQuotes = false;
+                for (let i = 0; i < row.length; i++) {
+                    const ch = row[i];
+                    if (ch === '"') inQuotes = !inQuotes;
+                    else if (ch === ',' && !inQuotes) { cells.push(cur.trim()); cur = ''; }
+                    else cur += ch;
+                }
+                cells.push(cur.trim());
+                return cells;
+            };
+            const headers = splitRow(lines[0]).map(h => h.replace(/^"|"$/g, '').trim());
+            return lines.slice(1).map(line => {
+                const cols = splitRow(line).map(c => c.replace(/^"|"$/g, '').trim());
+                const obj = {};
+                headers.forEach((h, idx) => { obj[h] = cols[idx] ?? ''; });
+                return obj;
+            });
+        }
+
+        function applyImportedSheetRows(rows) {
+            if (!Array.isArray(rows) || rows.length === 0) return false;
+            const latest = rows[rows.length - 1];
+            const projectId = String(latest.project_id || latest.project || document.getElementById('live-project-id').value || 'sukhumvit18').trim();
+            const planPct = Number(latest.planned_pct ?? latest.plan_pct ?? document.getElementById('live-plan-pct').value ?? 48);
+            const actualPct = Number(latest.actual_pct ?? latest.progress_pct ?? document.getElementById('live-actual-pct').value ?? 43);
+            const summary = String(latest.work_summary || latest.summary || latest.item || '').trim();
+            const delay = String(latest.issue_delay || latest.delay || '').trim();
+            const combinedText = `${summary} ${delay}`.trim() || `ซิงก์ข้อมูลจากชีต ${projectId}`;
+            const dateStr = String(latest.report_date || latest.date || new Date().toISOString().slice(0, 10)).trim();
+
+            document.getElementById('live-project-id').value = projectId;
+            if (Number.isFinite(planPct)) document.getElementById('live-plan-pct').value = planPct;
+            if (Number.isFinite(actualPct)) document.getElementById('live-actual-pct').value = actualPct;
+            document.getElementById('live-case-text').value = combinedText;
+
+            rows.slice(-5).forEach(r => {
+                appendSheetRow({
+                    tab: String(r.tab || 'Daily_Report'),
+                    date: String(r.report_date || r.date || dateStr),
+                    project_id: String(r.project_id || r.project || projectId),
+                    summary: String(r.work_summary || r.summary || combinedText),
+                    delay: String(r.issue_delay || r.delay || 'ตามรายงาน')
+                });
+            });
+
+            scenarios[currentScenario] = buildDynamicScenarioFromData({
+                projectId,
+                planPct,
+                actualPct,
+                rawText: combinedText,
+                dateStr
+            });
+            document.getElementById('live-sheet-status').textContent = `ดึงชีตสำเร็จ ${rows.length} แถว • วิเคราะห์ ${projectId} แล้ว`;
+            return true;
+        }
+
+        function loadSampleRealSheetRows() {
+            const sampleRows = [
+                {
+                    tab: 'Daily_Report',
+                    report_date: '2026-12-21',
+                    project_id: 'sukhumvit18',
+                    work_summary: 'ผูกเหล็กคานชั้น 3 และเตรียมแบบหล่อ โม่ปูนคิวบ่ายเลื่อน 3 ชม.',
+                    issue_delay: 'ฝนตกช่วงบ่าย + คิวคอนกรีตล่าช้า 3 ชม. (แผน 48% / จริง 43%)'
+                }
+            ];
+            document.getElementById('live-plan-pct').value = 48;
+            document.getElementById('live-actual-pct').value = 43;
+            applyImportedSheetRows(sampleRows);
+            addLog('[GSHEET SAMPLE] โหลดข้อมูลจริงตัวอย่างของ sukhumvit18 และสร้าง Overall Action Plan แล้ว', 'text-emerald-300');
+        }
+
+        async function pullLiveSheetData() {
+            const input = document.getElementById('gsheet-live-url');
+            const btn = document.getElementById('btn-pull-live-sheet');
+            const statusEl = document.getElementById('live-sheet-status');
+            const rawUrl = (input ? input.value : '').trim();
+
+            if (!rawUrl) {
+                statusEl.textContent = 'กรุณาวางลิงก์ Apps Script (/exec) หรือ CSV ก่อนครับ';
+                return;
+            }
+            localStorage.setItem(LIVE_SHEET_URL_KEY, rawUrl);
+            const sep = rawUrl.includes('?') ? '&' : '?';
+            const freshUrl = `${rawUrl}${sep}_ts=${Date.now()}`;
+
+            btn.disabled = true;
+            btn.textContent = 'กำลังดึง...';
+            statusEl.textContent = 'กำลังดึงข้อมูลจริงจากชีตกลาง...';
+
+            try {
+                const res = await fetch(freshUrl, { cache: 'no-store' });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const ct = (res.headers.get('content-type') || '').toLowerCase();
+                const text = await res.text();
+                let rows = [];
+
+                if (ct.includes('application/json') || text.trim().startsWith('{') || text.trim().startsWith('[')) {
+                    const json = JSON.parse(text);
+                    if (Array.isArray(json)) rows = json;
+                    else if (Array.isArray(json.rows)) rows = json.rows;
+                    else if (Array.isArray(json.items)) rows = json.items;
+                    else if (json.data) {
+                        rows = [
+                            ...(Array.isArray(json.data.Daily_Report) ? json.data.Daily_Report.map(x => ({ ...x, tab: 'Daily_Report' })) : []),
+                            ...(Array.isArray(json.data.Progress) ? json.data.Progress.map(x => ({ ...x, tab: 'Progress' })) : [])
+                        ];
+                    }
+                } else {
+                    rows = parseSimpleCSV(text);
+                }
+
+                if (!applyImportedSheetRows(rows)) {
+                    statusEl.textContent = 'เชื่อมต่อชีตได้ แต่ไม่พบแถวข้อมูล';
+                }
+            } catch (err) {
+                statusEl.textContent = `ดึงชีตไม่สำเร็จ: ${err.message}`;
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '⬇ ดึงชีตจริง & วิเคราะห์';
+            }
+        }
+
+        // ================= THREE.JS 3D OFFICE ENGINE =================
+        let scene, camera, renderer, controls, raycaster, mouse;
+        const deskObjects = {};
+        const clickableMeshes = [];
+        let packetMesh, packetTrailLight;
+        let packetAnim = { active: false, from: null, to: null, progress: 0 };
+        let cameraTargetPos = new THREE.Vector3(0, 12.5, 14.5);
+        let cameraLookAtTarget = new THREE.Vector3(0, 0.8, 0);
+        let autoFocusCamera = true;
+
+        const deskConfigs = {
+            sales:      { x: -6.5, z: -3.5, color: 0x06b6d4, label: '01 SALES & CONTENT', sub: 'AYB Resort House', prop: 'house' },
+            design:     { x:  0.0, z: -3.5, color: 0x8b5cf6, label: '02 DESIGN & LAW',    sub: 'CAD / Setback Law', prop: 'blueprint' },
+            pm:         { x:  6.5, z: -3.5, color: 0x10b981, label: '03 PM & BOQ • 5M',   sub: 'Planner / Cashflow', prop: 'charts' },
+            site:       { x: -6.5, z:  3.8, color: 0xf59e0b, label: '04 SITE ENG • 5M',   sub: 'Sukhumvit 18 (5F)', prop: 'building' },
+            cm:         { x:  0.0, z:  3.8, color: 0xfbbf24, label: '06 SENIOR CM • 5M',  sub: 'Command & Recovery', prop: 'command' },
+            backoffice: { x:  6.5, z:  3.8, color: 0xf43f5e, label: '05 BACK OFFICE',     sub: 'MD Approval Hub', prop: 'folders' }
+        };
+
+        function createLabelTexture(title, subtitle, hexColor) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 140;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = 'rgba(6, 11, 25, 0.9)';
+            ctx.beginPath();
+            ctx.roundRect(8, 8, 496, 124, 22);
+            ctx.fill();
+            ctx.lineWidth = 5;
+            ctx.strokeStyle = '#' + hexColor.toString(16).padStart(6, '0');
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 34px Kanit, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(title, 256, 62);
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '24px JetBrains Mono, monospace';
+            ctx.fillText(subtitle, 256, 105);
+
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.needsUpdate = true;
+            return tex;
+        }
+
+        function buildDeskStation(id, cfg) {
+            const group = new THREE.Group();
+            group.position.set(cfg.x, 0, cfg.z);
+
+            const pad = new THREE.Mesh(
+                new THREE.BoxGeometry(4.4, 0.08, 4.0),
+                new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.6, metalness: 0.3 })
+            );
+            pad.position.y = 0.04;
+            pad.receiveShadow = true;
+            group.add(pad);
+
+            const rimMat = new THREE.MeshStandardMaterial({
+                color: cfg.color,
+                emissive: cfg.color,
+                emissiveIntensity: 0.25,
+                roughness: 0.3
+            });
+            const rim = new THREE.Mesh(new THREE.BoxGeometry(4.55, 0.1, 4.15), rimMat);
+            rim.position.y = 0.02;
+            group.add(rim);
+
+            const deskTop = new THREE.Mesh(
+                new THREE.BoxGeometry(2.8, 0.12, 1.35),
+                new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.5 })
+            );
+            deskTop.position.set(0, 1.05, 0.25);
+            deskTop.castShadow = true;
+            deskTop.receiveShadow = true;
+            group.add(deskTop);
+
+            const legGeo = new THREE.BoxGeometry(0.12, 1.0, 1.15);
+            const legMat = new THREE.MeshStandardMaterial({ color: 0x090d16, metalness: 0.7, roughness: 0.3 });
+            const legL = new THREE.Mesh(legGeo, legMat);
+            legL.position.set(-1.25, 0.52, 0.25);
+            const legR = new THREE.Mesh(legGeo, legMat);
+            legR.position.set(1.25, 0.52, 0.25);
+            group.add(legL, legR);
+
+            const screenMat = new THREE.MeshStandardMaterial({
+                color: cfg.color,
+                emissive: cfg.color,
+                emissiveIntensity: 0.55,
+                roughness: 0.2
+            });
+            const mon1 = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.62, 0.06), screenMat);
+            mon1.position.set(-0.55, 1.52, 0.55);
+            mon1.rotation.y = -0.18;
+            const mon2 = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.62, 0.06), screenMat);
+            mon2.position.set(0.55, 1.52, 0.55);
+            mon2.rotation.y = 0.18;
+            group.add(mon1, mon2);
+
+            const propGroup = new THREE.Group();
+            propGroup.position.set(0, 1.12, -0.05);
+            if (cfg.prop === 'house') {
+                const base = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.35, 0.55), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
+                base.position.y = 0.18;
+                const roof = new THREE.Mesh(new THREE.ConeGeometry(0.62, 0.32, 4), new THREE.MeshStandardMaterial({ color: 0x06b6d4 }));
+                roof.position.y = 0.5;
+                roof.rotation.y = Math.PI / 4;
+                propGroup.add(base, roof);
+            } else if (cfg.prop === 'blueprint') {
+                const sheet = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.03, 0.65), new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.3 }));
+                sheet.position.y = 0.02;
+                const roll = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.7, 12), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 }));
+                roll.rotation.z = Math.PI / 2;
+                roll.position.set(0, 0.08, -0.2);
+                propGroup.add(sheet, roll);
+            } else if (cfg.prop === 'charts') {
+                [0.25, 0.45, 0.35, 0.6, 0.5].forEach((h, i) => {
+                    const bar = new THREE.Mesh(
+                        new THREE.BoxGeometry(0.14, h, 0.14),
+                        new THREE.MeshStandardMaterial({ color: i === 1 ? 0xf59e0b : 0x10b981, emissive: i === 1 ? 0xf59e0b : 0x10b981, emissiveIntensity: 0.35 })
+                    );
+                    bar.position.set(-0.32 + i * 0.16, h / 2, 0);
+                    propGroup.add(bar);
+                });
+            } else if (cfg.prop === 'building') {
+                for (let f = 0; f < 5; f++) {
+                    const slab = new THREE.Mesh(
+                        new THREE.BoxGeometry(0.65, 0.04, 0.55),
+                        new THREE.MeshStandardMaterial({ color: f < 4 ? 0x94a3b8 : 0xf59e0b, emissive: f === 4 ? 0xf59e0b : 0x000000, emissiveIntensity: 0.4 })
+                    );
+                    slab.position.set(-0.2, 0.06 + f * 0.16, 0);
+                    propGroup.add(slab);
+                }
+                const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
+                helmet.position.set(0.45, 0.02, 0.05);
+                propGroup.add(helmet);
+            } else if (cfg.prop === 'command') {
+                const ring = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.04, 12, 24), new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xfbbf24, emissiveIntensity: 0.6 }));
+                ring.position.y = 0.38;
+                propGroup.add(ring);
+            } else if (cfg.prop === 'folders') {
+                [0xf43f5e, 0x10b981, 0x38bdf8].forEach((c, i) => {
+                    const doc = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.08, 0.35), new THREE.MeshStandardMaterial({ color: c }));
+                    doc.position.set(-0.25 + i * 0.25, 0.05 + i * 0.03, 0);
+                    propGroup.add(doc);
+                });
+            }
+            group.add(propGroup);
+
+            const avatar = new THREE.Group();
+            avatar.position.set(0, 0.75, -0.75);
+
+            const torso = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.28, 0.36, 0.72, 16),
+                new THREE.MeshStandardMaterial({ color: cfg.color, roughness: 0.35, metalness: 0.2 })
+            );
+            torso.position.y = 0.36;
+
+            const head = new THREE.Mesh(
+                new THREE.SphereGeometry(0.26, 20, 20),
+                new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.25 })
+            );
+            head.position.y = 0.92;
+
+            const visor = new THREE.Mesh(
+                new THREE.BoxGeometry(0.36, 0.11, 0.12),
+                new THREE.MeshStandardMaterial({ color: 0x060913, emissive: cfg.color, emissiveIntensity: 0.8 })
+            );
+            visor.position.set(0, 0.93, 0.21);
+
+            const armL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.45, 0.12), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 }));
+            armL.position.set(-0.34, 0.45, 0.18);
+            armL.rotation.x = -0.8;
+
+            const armR = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.45, 0.12), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 }));
+            armR.position.set(0.34, 0.45, 0.18);
+            armR.rotation.x = -0.8;
+
+            avatar.add(torso, head, visor, armL, armR);
+            group.add(avatar);
+
+            const sprite = new THREE.Sprite(
+                new THREE.SpriteMaterial({
+                    map: createLabelTexture(cfg.label, cfg.sub, cfg.color),
+                    transparent: true
+                })
+            );
+            sprite.position.set(0, 2.75, 0);
+            sprite.scale.set(3.2, 0.88, 1);
+            group.add(sprite);
+
+            const hitBox = new THREE.Mesh(
+                new THREE.BoxGeometry(4.4, 3.0, 4.0),
+                new THREE.MeshBasicMaterial({ visible: false })
+            );
+            hitBox.position.y = 1.5;
+            hitBox.userData = { deskId: id };
+            group.add(hitBox);
+            clickableMeshes.push(hitBox);
+
+            scene.add(group);
+            deskObjects[id] = { group, rimMat, screenMat, avatar, armL, armR, propGroup, cfg };
+        }
+
+        function init3DOffice() {
+            const container = document.getElementById('three-container');
+            const w = container.clientWidth || 800;
+            const h = container.clientHeight || 470;
+
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x050811);
+            scene.fog = new THREE.FogExp2(0x050811, 0.022);
+
+            camera = new THREE.PerspectiveCamera(44, w / h, 0.1, 100);
+            camera.position.copy(cameraTargetPos);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(w, h);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            container.appendChild(renderer.domElement);
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.06;
+            controls.maxPolarAngle = Math.PI / 2.15;
+            controls.minDistance = 6;
+            controls.maxDistance = 28;
+            controls.addEventListener('start', () => { autoFocusCamera = false; });
+
+            scene.add(new THREE.AmbientLight(0x94a3b8, 0.85));
+
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
+            dirLight.position.set(10, 18, 12);
+            dirLight.castShadow = true;
+            scene.add(dirLight);
+
+            const cyanRim = new THREE.PointLight(0x06b6d4, 1.2, 30);
+            cyanRim.position.set(-8, 6, -6);
+            scene.add(cyanRim);
+
+            const amberRim = new THREE.PointLight(0xf59e0b, 1.0, 30);
+            amberRim.position.set(8, 6, 6);
+            scene.add(amberRim);
+
+            scene.add(new THREE.GridHelper(26, 26, 0x1e293b, 0x0f172a));
+
+            const floorMesh = new THREE.Mesh(
+                new THREE.PlaneGeometry(26, 26),
+                new THREE.MeshStandardMaterial({ color: 0x070c18, roughness: 0.85, metalness: 0.2 })
+            );
+            floorMesh.rotation.x = -Math.PI / 2;
+            floorMesh.position.y = -0.01;
+            floorMesh.receiveShadow = true;
+            scene.add(floorMesh);
+
+            order.forEach(id => buildDeskStation(id, deskConfigs[id]));
+
+            for (let i = 0; i < order.length - 1; i++) {
+                const a = deskConfigs[order[i]];
+                const b = deskConfigs[order[i + 1]];
+                const pts = [
+                    new THREE.Vector3(a.x, 0.14, a.z),
+                    new THREE.Vector3((a.x + b.x) / 2, 0.14, (a.z + b.z) / 2 + (a.z !== b.z ? 0.5 : 0)),
+                    new THREE.Vector3(b.x, 0.14, b.z)
+                ];
+                const curve = new THREE.CatmullRomCurve3(pts);
+                const tube = new THREE.Mesh(
+                    new THREE.TubeGeometry(curve, 24, 0.05, 8, false),
+                    new THREE.MeshStandardMaterial({ color: 0x334155, emissive: 0x0ea5e9, emissiveIntensity: 0.2 })
+                );
+                scene.add(tube);
+            }
+
+            packetMesh = new THREE.Mesh(
+                new THREE.SphereGeometry(0.24, 16, 16),
+                new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x22d3ee, emissiveIntensity: 1.2 })
+            );
+            packetMesh.visible = false;
+            packetTrailLight = new THREE.PointLight(0x22d3ee, 2, 6);
+            packetMesh.add(packetTrailLight);
+            scene.add(packetMesh);
+
+            raycaster = new THREE.Raycaster();
+            mouse = new THREE.Vector2();
+            renderer.domElement.addEventListener('pointerdown', onCanvasClick);
+
+            window.addEventListener('resize', () => {
+                if (!container) return;
+                const nw = container.clientWidth;
+                const nh = container.clientHeight;
+                camera.aspect = nw / nh;
+                camera.updateProjectionMatrix();
+                renderer.setSize(nw, nh);
+            });
+
+            animate3D();
+        }
+
+        function onCanvasClick(event) {
+            const rect = renderer.domElement.getBoundingClientRect();
+            mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+            mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+            raycaster.setFromCamera(mouse, camera);
+            const hits = raycaster.intersectObjects(clickableMeshes);
+            if (hits.length > 0) {
+                const deskId = hits[0].object.userData.deskId;
+                if (deskId) focusDesk(deskId, true);
+            }
+        }
+
+        function resetCameraView() {
+            autoFocusCamera = true;
+            cameraTargetPos.set(0, 12.5, 14.5);
+            cameraLookAtTarget.set(0, 0.8, 0);
+        }
+
+        function animate3D() {
+            requestAnimationFrame(animate3D);
+            const t = performance.now() * 0.004;
+
+            order.forEach(id => {
+                const obj = deskObjects[id];
+                if (!obj) return;
+                const isActive = (id === activeDeskId);
+
+                obj.rimMat.emissiveIntensity = isActive ? (0.75 + Math.sin(t * 2) * 0.25) : 0.2;
+                obj.screenMat.emissiveIntensity = isActive ? 0.95 : 0.4;
+
+                if (isActive) {
+                    obj.avatar.position.y = 0.75 + Math.abs(Math.sin(t * 2.5)) * 0.09;
+                    obj.armL.rotation.x = -0.8 + Math.sin(t * 5) * 0.25;
+                    obj.armR.rotation.x = -0.8 - Math.sin(t * 5) * 0.25;
+                    obj.propGroup.rotation.y += 0.015;
+                } else {
+                    obj.avatar.position.y = 0.75 + Math.sin(t + obj.cfg.x) * 0.02;
+                    obj.armL.rotation.x = -0.7;
+                    obj.armR.rotation.x = -0.7;
+                }
+            });
+
+            if (packetAnim.active && packetAnim.from && packetAnim.to) {
+                packetAnim.progress += 0.022 * speedMultiplier;
+                if (packetAnim.progress >= 1) {
+                    packetAnim.active = false;
+                    packetMesh.visible = false;
+                } else {
+                    const p = packetAnim.progress;
+                    const x = THREE.MathUtils.lerp(packetAnim.from.x, packetAnim.to.x, p);
+                    const z = THREE.MathUtils.lerp(packetAnim.from.z, packetAnim.to.z, p);
+                    const y = 1.4 + Math.sin(p * Math.PI) * 1.6;
+                    packetMesh.position.set(x, y, z);
+                }
+            }
+
+            if (autoFocusCamera) {
+                camera.position.lerp(cameraTargetPos, 0.06);
+                controls.target.lerp(cameraLookAtTarget, 0.08);
+            }
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        // ================= WORKFLOW LOGIC =================
+        function addLog(msg, color = 'text-slate-300') {
+            const box = document.getElementById('live-log');
+            const t = new Date().toLocaleTimeString('th-TH', { hour12: false });
+            const div = document.createElement('div');
+            div.className = color;
+            div.textContent = `[${t}] ${msg}`;
+            box.appendChild(div);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function clearLogs() {
+            document.getElementById('live-log').innerHTML = '';
+        }
+
+        function selectScenario(num) {
+            currentScenario = num;
+            document.getElementById('scenario-btn-1').className = num === 1
+                ? 'text-left px-3 py-2 rounded-xl border text-xs transition cursor-pointer bg-cyan-500/15 border-cyan-400 text-cyan-100 font-medium'
+                : 'text-left px-3 py-2 rounded-xl border text-xs transition cursor-pointer bg-slate-900 border-slate-700 text-slate-300 hover:border-slate-500';
+            document.getElementById('scenario-btn-2').className = num === 2
+                ? 'text-left px-3 py-2 rounded-xl border text-xs transition cursor-pointer bg-amber-500/15 border-amber-400 text-amber-100 font-medium'
+                : 'text-left px-3 py-2 rounded-xl border text-xs transition cursor-pointer bg-slate-900 border-slate-700 text-slate-300 hover:border-slate-500';
+            resetSimulation();
+            addLog(`เลือกสถานการณ์ที่ ${num}: ${scenarios[num].name}`, 'text-cyan-300');
+        }
+
+        function setSpeed(mult) {
+            speedMultiplier = mult;
+            document.getElementById('speed-1x').className = mult === 1
+                ? 'px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 font-mono cursor-pointer'
+                : 'px-2.5 py-1 rounded-lg text-slate-400 hover:text-white border border-transparent font-mono cursor-pointer';
+            document.getElementById('speed-2x').className = mult === 2
+                ? 'px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 font-mono cursor-pointer'
+                : 'px-2.5 py-1 rounded-lg text-slate-400 hover:text-white border border-transparent font-mono cursor-pointer';
+            if (isPlaying) {
+                pauseSimulation();
+                startSimulation();
+            }
+        }
+
+        function appendSheetRow(row) {
+            const tbody = document.getElementById('gsheet-tbody');
+            if (sheetSyncCount === 0) tbody.innerHTML = '';
+            sheetSyncCount++;
+            document.getElementById('gsheet-sync-count').textContent = `${sheetSyncCount} แถวใหม่ที่ซิงก์`;
+            const tr = document.createElement('tr');
+            tr.className = 'gsheet-row-new';
+            tr.innerHTML = `
+                <td class="py-2 px-3 font-mono text-emerald-300">${row.tab}</td>
+                <td class="py-2 px-3 font-mono">${row.date}</td>
+                <td class="py-2 px-3 font-mono text-amber-300">${row.project_id}</td>
+                <td class="py-2 px-3">${row.summary}</td>
+                <td class="py-2 px-3 text-rose-200">${row.delay}</td>
+            `;
+            tbody.appendChild(tr);
+            addLog(`[GSHEET SYNC] เพิ่มแถวใหม่ในแท็บ ${row.tab} (project_id: ${row.project_id})`, 'text-emerald-400');
+        }
+
+        function focusDesk(id, moveCam = false) {
+            activeDeskId = id;
+            const stepData = scenarios[currentScenario].steps[id];
+            if (!stepData) return;
+
+            document.getElementById('detail-badge').textContent = stepData.badge;
+            document.getElementById('detail-title').textContent = stepData.title;
+            document.getElementById('detail-role').textContent = stepData.role;
+            document.getElementById('detail-input').textContent = stepData.input;
+            document.getElementById('detail-process').textContent = stepData.process;
+            document.getElementById('detail-output').textContent = stepData.output;
+
+            const linksBox = document.getElementById('detail-links');
+            const links = githubLinks[id] || [];
+            linksBox.innerHTML = links.map(l => `
+                <a href="${l.url}?v=${Date.now()}" target="_blank" rel="noopener noreferrer"
+                   class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-950 border border-cyan-500/40 text-cyan-200 hover:bg-cyan-500/20 transition inline-flex items-center gap-1">
+                    ↗ ${l.label}
+                </a>
+            `).join('');
+
+            if (moveCam && deskConfigs[id]) {
+                const cfg = deskConfigs[id];
+                autoFocusCamera = true;
+                cameraLookAtTarget.set(cfg.x, 1.1, cfg.z);
+                cameraTargetPos.set(cfg.x, 6.2, cfg.z + 6.8);
+            }
+        }
+
+        function renderStep(stepIndex) {
+            if (stepIndex === 0) return;
+
+            const prevId = stepIndex > 1 ? order[stepIndex - 2] : null;
+            const activeId = order[stepIndex - 1];
+
+            if (prevId && deskConfigs[prevId] && deskConfigs[activeId]) {
+                packetAnim = {
+                    active: true,
+                    from: deskConfigs[prevId],
+                    to: deskConfigs[activeId],
+                    progress: 0
+                };
+                packetMesh.material.color.setHex(deskConfigs[prevId].color);
+                packetMesh.material.emissive.setHex(deskConfigs[prevId].color);
+                packetTrailLight.color.setHex(deskConfigs[prevId].color);
+                packetMesh.visible = true;
+            }
+
+            document.getElementById('step-counter').textContent = stepIndex;
+            const stepData = scenarios[currentScenario].steps[activeId];
+            document.getElementById('active-payload-badge').textContent = `กำลังทำงานที่ ${stepData.badge}`;
+            focusDesk(activeId, true);
+            addLog(`Step ${stepIndex}/6 → ${stepData.title}: กำลังประมวลผลและส่งต่อ Payload`, 'text-amber-300');
+
+            if (stepData.sheetRow) {
+                appendSheetRow(stepData.sheetRow);
+            }
+        }
+
+        function stepNext() {
+            if (currentStep >= 6) {
+                pauseSimulation();
+                addLog('🏁 จำลองสถานการณ์ครบทั้ง 6 โต๊ะเรียบร้อยแล้วครับ', 'text-emerald-400');
+                return;
+            }
+            currentStep++;
+            renderStep(currentStep);
+        }
+
+        function startSimulation() {
+            if (isPlaying) return;
+            if (currentStep >= 6) resetSimulation();
+            isPlaying = true;
+            addLog(`▶ เริ่มเล่นสถานการณ์จำลอง 3D (ความเร็ว ${speedMultiplier}x)`, 'text-emerald-300');
+            stepNext();
+            const intervalMs = speedMultiplier === 2 ? 1800 : 3200;
+            playTimer = setInterval(() => {
+                if (currentStep >= 6) {
+                    pauseSimulation();
+                    addLog('🏁 จำลองสถานการณ์ครบทั้ง 6 โต๊ะเรียบร้อยแล้วครับ', 'text-emerald-400');
+                } else {
+                    stepNext();
+                }
+            }, intervalMs);
+        }
+
+        function pauseSimulation() {
+            isPlaying = false;
+            if (playTimer) {
+                clearInterval(playTimer);
+                playTimer = null;
+            }
+        }
+
+        function resetSimulation() {
+            pauseSimulation();
+            currentStep = 0;
+            sheetSyncCount = 0;
+            packetAnim.active = false;
+            if (packetMesh) packetMesh.visible = false;
+            document.getElementById('step-counter').textContent = '0';
+            document.getElementById('active-payload-badge').textContent = 'พร้อมจำลองห้องทำงาน 3 มิติ...';
+            document.getElementById('gsheet-sync-count').textContent = '0 แถวใหม่ที่ซิงก์';
+            document.getElementById('gsheet-tbody').innerHTML = `
+                <tr class="text-slate-500 italic">
+                    <td colspan="5" class="py-4 px-3 text-center">รอข้อมูลอัปเดตสดเมื่อถึงคิวโต๊ะ 4 (Site Engineer) และโต๊ะ 6 (Senior CM) หรือกดดึงชีตจริง...</td>
+                </tr>
+            `;
+            focusDesk('sales', false);
+            resetCameraView();
+        }
+
+        window.onload = () => {
+            const savedUrl = localStorage.getItem(LIVE_SHEET_URL_KEY);
+            if (savedUrl) document.getElementById('gsheet-live-url').value = savedUrl;
+            renderRecoveryPlaybook();
+            init3DOffice();
+            focusDesk('sales', false);
+        };
+    </script>
+</body>
+</html>
