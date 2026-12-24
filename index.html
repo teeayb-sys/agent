@@ -75,9 +75,9 @@
                     <div>
                         <h1 class="text-base sm:text-lg font-bold text-white flex flex-wrap items-center gap-2">
                             AYB Virtual AI Office — 3D Live Workflow Simulator
-                            <span id="mode-pill" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">3D Simulation + AYB Recovery</span>
+                            <span id="mode-pill" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">3D Simulation + AYB QC & Recovery</span>
                         </h1>
-                        <p class="text-xs text-slate-400">จำลองห้องทำงาน 3 มิติเสมือนจริงทั้ง 6 ฝ่าย + แผนแก้ปัญหาโดยรวม & AYB Recovery (บริษัท อยุธยา สร้างบ้าน จำกัด)</p>
+                        <p class="text-xs text-slate-400">จำลองห้องทำงาน 3 มิติเสมือนจริงทั้ง 6 ฝ่าย + AYB QC, แผนแก้ปัญหาโดยรวม & AYB Recovery (บริษัท อยุธยา สร้างบ้าน จำกัด)</p>
                     </div>
                 </div>
 
@@ -96,7 +96,10 @@
                         <span>↺</span> รีเซ็ต
                     </button>
 
-                    <!-- Direct AYB Recovery & Agent Links -->
+                    <!-- Direct AYB QC, Recovery & Agent Links -->
+                    <a href="https://teeayb-sys.github.io/QC/" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/45 text-indigo-200 font-semibold text-xs transition flex items-center gap-1">
+                        ✅ AYB QC ↗
+                    </a>
                     <a href="https://teeayb-sys.github.io/Recovery/" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/45 text-rose-200 font-semibold text-xs transition flex items-center gap-1">
                         🛠️ AYB Recovery ↗
                     </a>
@@ -160,8 +163,8 @@
                     <button onclick="focusDesk('sales', true)" id="pill-sales" class="px-2.5 py-1 rounded-lg bg-slate-950/90 hover:bg-cyan-950/80 border border-cyan-500/40 text-[11px] text-cyan-200 cursor-pointer transition">1. Sales</button>
                     <button onclick="focusDesk('design', true)" id="pill-design" class="px-2.5 py-1 rounded-lg bg-slate-950/90 hover:bg-violet-950/80 border border-violet-500/40 text-[11px] text-violet-200 cursor-pointer transition">2. Design & Law</button>
                     <button onclick="focusDesk('pm', true)" id="pill-pm" class="px-2.5 py-1 rounded-lg bg-slate-950/90 hover:bg-emerald-950/80 border border-emerald-500/40 text-[11px] text-emerald-200 cursor-pointer transition">3. PM & BOQ (5M)</button>
-                    <button onclick="focusDesk('site', true)" id="pill-site" class="px-2.5 py-1 rounded-lg bg-slate-950/90 hover:bg-amber-950/80 border border-amber-500/40 text-[11px] text-amber-200 cursor-pointer transition">4. Site Eng (5M)</button>
-                    <button onclick="focusDesk('cm', true)" id="pill-cm" class="px-2.5 py-1 rounded-lg bg-slate-950/90 hover:bg-amber-950/80 border border-amber-400/40 text-[11px] text-amber-100 cursor-pointer transition">6. Senior CM (5M)</button>
+                    <button onclick="focusDesk('site', true)" id="pill-site" class="px-2.5 py-1 rounded-lg bg-slate-950/90 hover:bg-amber-950/80 border border-amber-500/40 text-[11px] text-amber-200 cursor-pointer transition">4. Site Eng (5M/QC)</button>
+                    <button onclick="focusDesk('cm', true)" id="pill-cm" class="px-2.5 py-1 rounded-lg bg-slate-950/90 hover:bg-amber-950/80 border border-amber-400/40 text-[11px] text-amber-100 cursor-pointer transition">6. Senior CM (5M/QC)</button>
                     <button onclick="focusDesk('backoffice', true)" id="pill-backoffice" class="px-2.5 py-1 rounded-lg bg-slate-950/90 hover:bg-rose-950/80 border border-rose-500/40 text-[11px] text-rose-200 cursor-pointer transition">5. Back Office</button>
                 </div>
             </div>
@@ -215,7 +218,7 @@
                 </div>
             </div>
 
-            <!-- OVERALL ACTION PLAN & RECOVERY CHECKLIST + AYB RECOVERY -->
+            <!-- OVERALL ACTION PLAN & RECOVERY CHECKLIST + AYB QC & RECOVERY -->
             <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
                 <!-- กล่องสรุปแนวทางแก้ปัญหาโดยรวม (Overall Action Plan & Recovery Checklist) -->
                 <div class="xl:col-span-7 rounded-2xl bg-cyber-panel border border-amber-500/40 p-4 space-y-3 shadow-lg">
@@ -226,6 +229,9 @@
                         </div>
                         <div class="flex items-center gap-1.5">
                             <span id="recovery-horizon-badge" class="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-200 border border-amber-500/35">Recovery: -</span>
+                            <a href="https://teeayb-sys.github.io/QC/" target="_blank" rel="noopener noreferrer" class="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-200 border border-indigo-500/40 hover:bg-indigo-500/30 transition">
+                                เปิด QC ↗
+                            </a>
                             <a href="https://teeayb-sys.github.io/Recovery/" target="_blank" rel="noopener noreferrer" class="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-200 border border-rose-500/40 hover:bg-rose-500/30 transition">
                                 เปิดแผนกู้คืน ↗
                             </a>
@@ -238,14 +244,17 @@
                     </div>
                 </div>
 
-                <!-- ระบบ AYB Recovery: สรุปปัญหาและวิธีการแก้ปัญหา -->
+                <!-- ระบบ AYB QC & Recovery: สรุปปัญหาและวิธีการแก้ปัญหา -->
                 <div class="xl:col-span-5 rounded-2xl bg-cyber-panel border border-rose-500/35 p-4 space-y-3 shadow-lg">
                     <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-2">
                         <div>
-                            <h3 class="text-xs sm:text-sm font-bold text-rose-300">🛠️ ระบบ AYB Recovery — สรุปปัญหาและวิธีแก้</h3>
-                            <p class="text-[11px] text-slate-400">จับคู่ปัญหาหน้างาน/ความล่าช้ากับแนวทางแก้ไขที่เป็นรูปธรรม</p>
+                            <h3 class="text-xs sm:text-sm font-bold text-rose-300">🛠️ ระบบ AYB QC & Recovery — สรุปปัญหาและวิธีแก้</h3>
+                            <p class="text-[11px] text-slate-400">ตรวจคุณภาพ (QC) และจับคู่ปัญหาหน้างาน/ความล่าช้ากับวิธีแก้</p>
                         </div>
                         <div class="flex items-center gap-1.5">
+                            <a href="https://teeayb-sys.github.io/QC/" target="_blank" rel="noopener noreferrer" class="text-[11px] font-mono px-2 py-0.5 rounded-lg bg-indigo-500/15 text-indigo-200 border border-indigo-500/40 hover:bg-indigo-500/25 transition">
+                                QC ↗
+                            </a>
                             <a href="https://teeayb-sys.github.io/Recovery/" target="_blank" rel="noopener noreferrer" class="text-[11px] font-mono px-2 py-0.5 rounded-lg bg-rose-500/15 text-rose-200 border border-rose-500/40 hover:bg-rose-500/25 transition">
                                 Recovery ↗
                             </a>
@@ -263,7 +272,7 @@
                 <div class="px-4 py-2.5 bg-slate-900/90 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
                     <div class="flex items-center gap-2">
                         <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                        <h3 class="text-xs sm:text-sm font-bold text-emerald-300 font-mono">Google Sheets Central Sync Simulator (`Daily_Report` & `Progress`)</h3>
+                        <h3 class="text-xs sm:text-sm font-bold text-emerald-300 font-mono">Google Sheets Central Sync Simulator (`Daily_Report`, `QC` & `Progress`)</h3>
                     </div>
                     <span id="gsheet-sync-count" class="text-[11px] font-mono text-slate-400">0 แถวใหม่ที่ซิงก์</span>
                 </div>
@@ -371,7 +380,7 @@
                 <button onclick="clearLogs()" class="text-[11px] font-mono text-slate-500 hover:text-slate-300 cursor-pointer">clear</button>
             </div>
             <div id="live-log" class="p-3 h-28 overflow-y-auto font-mono text-xs space-y-1 text-slate-300">
-                <div class="text-emerald-400">[3D SYSTEM] โหลดห้องทำงานเสมือนจริง 3 มิติทั้ง 6 ฝ่าย + Job Description ประจำโต๊ะ + Overall Action Plan + AYB Recovery + AYB Agent เรียบร้อยครับ</div>
+                <div class="text-emerald-400">[3D SYSTEM] โหลดห้องทำงานเสมือนจริง 3 มิติทั้ง 6 ฝ่าย + Job Description ประจำโต๊ะ + AYB QC + Overall Action Plan + AYB Recovery + AYB Agent เรียบร้อยครับ</div>
             </div>
         </div>
     </footer>
@@ -397,30 +406,30 @@
                 ]
             },
             pm: {
-                role: 'วางแผนโครงการ ถอดแบบ/BOQ ตรวจความพร้อม 5M และประสาน Recovery / Agent',
+                role: 'วางแผนโครงการ ถอดแบบ/BOQ ตรวจความพร้อม 5M และประสาน QC / Recovery / Agent',
                 tasks: [
                     'จัดทำ BOQ แผนงานหลัก แผนกำลังคน และตรวจสอบ Cashflow',
-                    'ตรวจความพร้อม 5M และประสาน AYB Recovery / AYB Agent เมื่อมีความเสี่ยง'
+                    'ตรวจความพร้อม 5M และประสาน AYB QC / AYB Recovery / AYB Agent เมื่อมีความเสี่ยง'
                 ]
             },
             site: {
-                role: 'คุมงานหน้างานจริง ตรวจคุณภาพ/5M บันทึก Daily Report และซิงก์ชีตกลาง',
+                role: 'คุมงานหน้างานจริง ตรวจคุณภาพ (AYB QC) / 5M บันทึก Daily Report และซิงก์ชีตกลาง',
                 tasks: [
-                    'ตรวจคุณภาพหน้างาน เช็ก 5M และบันทึกรายงานประจำวัน (Daily Report)',
+                    'ตรวจเช็กคุณภาพงานตามเกณฑ์ AYB QC ตรวจ 5M และบันทึกรายงานประจำวัน (Daily Report)',
                     'แจ้งปัญหาน่างาน/ความล่าช้าและซิงก์ข้อมูลเข้าตารางกลาง'
                 ]
             },
             cm: {
-                role: 'กำกับมาตรฐานก่อสร้าง ประเมินความล่าช้า และออกแผนกู้เวลา Recovery Plan',
+                role: 'กำกับมาตรฐานก่อสร้าง/QC ประเมินความล่าช้า และออกแผนกู้เวลา Recovery Plan',
                 tasks: [
-                    'เทียบความคืบหน้าจริงกับแผนและ 5M เพื่อหาจุดคอขวด',
+                    'ตรวจผล QC เทียบความคืบหน้าจริงกับแผนและ 5M เพื่อหาจุดคอขวด',
                     'กำหนดแผนเร่งรัด/กู้เวลา (Recovery Plan) ร่วมกับทุกโต๊ะ'
                 ]
             },
             backoffice: {
                 role: 'รวบรวมข้อมูลทุกโต๊ะ จัดทำเช็กลิสต์รออนุมัติผู้บริหาร และดูแลเอกสาร/การเงิน',
                 tasks: [
-                    'สรุปรายงานจากทุกฝ่ายเป็นเช็กลิสต์ให้ผู้บริหารพิจารณาอนุมัติ',
+                    'สรุปรายงาน QC/หน้างานจากทุกฝ่ายเป็นเช็กลิสต์ให้ผู้บริหารพิจารณาอนุมัติ',
                     'ตรวจสอบความครบถ้วนของเอกสาร สัญญา งวดเบิก และไฟล์โครงการ'
                 ]
             }
@@ -534,26 +543,31 @@
         const githubLinks = {
             sales: [
                 { label: 'AYB Resort House (new1.html)', url: 'https://teeayb-sys.github.io/AYB/new1.html' },
+                { label: 'AYB QC', url: 'https://teeayb-sys.github.io/QC/' },
                 { label: 'AYB Recovery', url: 'https://teeayb-sys.github.io/Recovery/' }
             ],
             design: [
                 { label: 'Law (ตรวจผังเมือง/ระยะร่น)', url: 'https://teeayb-sys.github.io/law/' },
+                { label: 'AYB QC', url: 'https://teeayb-sys.github.io/QC/' },
                 { label: 'AYB Recovery', url: 'https://teeayb-sys.github.io/Recovery/' }
             ],
             pm: [
                 { label: 'AYB Planner', url: 'https://teeayb-sys.github.io/AYB_PLANNER/' },
                 { label: 'Cashflow', url: 'https://teeayb-sys.github.io/cashflow/' },
                 { label: 'AYB 5M (บริหาร 5M)', url: 'https://teeayb-sys.github.io/5m/' },
+                { label: 'AYB QC', url: 'https://teeayb-sys.github.io/QC/' },
                 { label: 'AYB Recovery', url: 'https://teeayb-sys.github.io/Recovery/' },
                 { label: 'AYB Agent', url: 'https://teeayb-sys.github.io/agent/' }
             ],
             site: [
+                { label: 'AYB QC (ตรวจคุณภาพ)', url: 'https://teeayb-sys.github.io/QC/' },
                 { label: 'Daily Report', url: 'https://teeayb-sys.github.io/daily_report/' },
                 { label: 'Progress', url: 'https://teeayb-sys.github.io/progress/' },
                 { label: 'AYB 5M (บริหาร 5M)', url: 'https://teeayb-sys.github.io/5m/' },
                 { label: 'AYB Recovery', url: 'https://teeayb-sys.github.io/Recovery/' }
             ],
             cm: [
+                { label: 'AYB QC (ตรวจคุณภาพ)', url: 'https://teeayb-sys.github.io/QC/' },
                 { label: 'Progress', url: 'https://teeayb-sys.github.io/progress/' },
                 { label: 'AYB Planner', url: 'https://teeayb-sys.github.io/AYB_PLANNER/' },
                 { label: 'Cashflow', url: 'https://teeayb-sys.github.io/cashflow/' },
@@ -562,6 +576,7 @@
                 { label: 'AYB Agent', url: 'https://teeayb-sys.github.io/agent/' }
             ],
             backoffice: [
+                { label: 'AYB QC (ตรวจคุณภาพ)', url: 'https://teeayb-sys.github.io/QC/' },
                 { label: 'Daily Report', url: 'https://teeayb-sys.github.io/daily_report/' },
                 { label: 'Progress', url: 'https://teeayb-sys.github.io/progress/' },
                 { label: 'Cashflow', url: 'https://teeayb-sys.github.io/cashflow/' },
@@ -572,6 +587,12 @@
 
         const aybRecoveryPlaybook = [
             {
+                code: 'QC-01 • Quality Inspection',
+                problem: 'ตรวจคุณภาพหน้างาน / เตรียมส่งมอบงวดหรือเทคอนกรีต',
+                solution: 'เปิดระบบ AYB QC ตรวจเช็กตาม Checklist หน้างาน บันทึกจุดที่ต้องแก้ไข/ป้องกันก่อนเทจริง และลดงานแก้งานซ้ำ',
+                owner: 'Site Eng + Senior CM (AYB QC)'
+            },
+            {
                 code: 'REC-01 • Material & Machine',
                 problem: 'ฝนตก / รถโม่คอนกรีตหรือวัสดุเข้าหน้างานล่าช้า',
                 solution: 'สลับทีมช่างทำงานในร่ม (ผูกเหล็ก/เตรียมแบบ) ล็อกคิวคอนกรีตรอบเช้าสุดวันถัดไป และยืนยันผู้ส่งสำรอง',
@@ -581,7 +602,7 @@
                 code: 'REC-02 • Man & Method',
                 problem: 'รออนุมัติแบบ/วัสดุ (RFA/RFI) หรือตรวจรับงาน/แก้งานซ้ำ',
                 solution: 'เร่งปิดรายการค้างอนุมัติล่วงหน้า 48 ชม. จัดคิวตรวจ QC ก่อนเท และแยกชุดงานแก้งานไม่ให้ขวางงานงวดถัดไป',
-                owner: 'Design/Law + Senior CM (Recovery + Agent)'
+                owner: 'Design/Law + Senior CM (QC + Recovery + Agent)'
             },
             {
                 code: 'REC-03 • Money & Progress',
@@ -611,7 +632,13 @@
             const metaEl = document.getElementById('action-plan-meta');
             const badgeEl = document.getElementById('recovery-horizon-badge');
 
-            const tasks = [];
+            const tasks = [
+                {
+                    tag: 'AYB QC',
+                    owner: 'Site Eng + Senior CM (AYB QC)',
+                    text: `ตรวจเช็กคุณภาพงานและจุด QC สำคัญของ ${projectId} ในระบบ AYB QC ก่อนเดินหน้าหรืองวดส่งมอบถัดไป`
+                }
+            ];
             if (bottlenecks.includes('Material') || bottlenecks.includes('Machine')) {
                 tasks.push({
                     tag: '5M: Material/Machine',
@@ -629,7 +656,7 @@
             if (bottlenecks.includes('Method')) {
                 tasks.push({
                     tag: '5M: Method',
-                    owner: 'Design/Law + Senior CM',
+                    owner: 'Design/Law + Senior CM (QC)',
                     text: `เคลียร์รายการ RFA/RFI และตรวจ QC ล่วงหน้าก่อนเริ่มงานงวดถัดไปเพื่อลดการแก้งานซ้ำ`
                 });
             }
@@ -642,8 +669,8 @@
             }
             tasks.push({
                 tag: 'Client & Hub',
-                owner: 'Sales + Back Office (Recovery + Agent)',
-                text: `อัปเดตสถานะงานให้เจ้าของโครงการทราบอย่างชัดเจนและสรุปเช็กลิสต์รออนุมัติผู้บริหารผ่าน AYB Recovery & AYB Agent`
+                owner: 'Sales + Back Office (QC + Recovery + Agent)',
+                text: `อัปเดตสถานะงานให้เจ้าของโครงการทราบอย่างชัดเจนและสรุปเช็กลิสต์รออนุมัติผู้บริหารผ่าน AYB QC, AYB Recovery & AYB Agent`
             });
 
             metaEl.textContent = `โครงการ ${projectId} • แผน ${planPct}% / จริง ${actualPct}% (${diff >= 0 ? '+' : ''}${diff}%) • จุด 5M: ${bottlenecks.join(', ')}`;
@@ -686,114 +713,114 @@
                     pm: {
                         badge: 'AGENT 03 // PM & BOQ',
                         title: 'PM & BOQ (คุมงาน & ถอดแบบ/ราคา)',
-                        role: 'ประเมิน BOQ เบื้องต้น เช็กความพร้อม 5M, Recovery และเรียกใช้ AYB Agent',
+                        role: 'ประเมิน BOQ เบื้องต้น เช็กความพร้อม 5M, QC, Recovery และเรียกใช้ AYB Agent',
                         input: 'Payload จาก AGENT 02: สเปกแนวคิด Modern Tropical Resort 2 ชั้น',
-                        process: 'เปิด AYB Planner, Cashflow, AYB 5M, AYB Recovery และ AYB Agent จัดโครงสร้าง BOQ ตรวจความพร้อมทรัพยากร 5M และกระแสเงินสดรองรับงานหน้างานสุขุมวิท 18',
-                        output: '{\n  "boq_status": "พร้อมส่งใบประเมินเบื้องต้น",\n  "5m_readiness": "ตรวจสอบ Man/Material/Money/Method/Machine",\n  "cashflow_ok": true,\n  "sync_site_check": "sukhumvit18"\n}'
+                        process: 'เปิด AYB Planner, Cashflow, AYB 5M, AYB QC, AYB Recovery และ AYB Agent จัดโครงสร้าง BOQ ตรวจความพร้อมทรัพยากร 5M และกระแสเงินสดรองรับงานหน้างานสุขุมวิท 18',
+                        output: '{\n  "boq_status": "พร้อมส่งใบประเมินเบื้องต้น",\n  "qc_readiness": "พร้อมตรวจตามเกณฑ์ AYB QC",\n  "5m_readiness": "ตรวจสอบ Man/Material/Money/Method/Machine",\n  "cashflow_ok": true,\n  "sync_site_check": "sukhumvit18"\n}'
                     },
                     site: {
                         badge: 'AGENT 04 // SITE ENGINEER',
                         title: 'Site Engineer (โครงการสุขุมวิท 18 บ้านคุณกิตติ)',
-                        role: 'บันทึกรายงานประจำวัน ตรวจ 5M ใช้ AYB Recovery และซิงก์เข้า Google Sheets',
-                        input: 'คำสั่งจาก AGENT 03: ขออัปเดตสถานะจริงโครงการสุขุมวิท 18 ควบคู่การวางแผนและเช็ก 5M',
-                        process: 'เปิด Daily Report, Progress, AYB 5M และ AYB Recovery บันทึกความคืบหน้างานโครงสร้าง 5 ชั้น (ตรวจเหล็กเสริม + เตรียมคิวเทคอนกรีต + เช็ก 5M) และส่งเข้าตารางกลาง Google Sheets',
-                        output: '{\n  "project_id": "sukhumvit18",\n  "qc_status": "ตรวจลูกปูนหนุนเหล็กเรียบร้อย",\n  "5m_check": "พร้อมเทคอนกรีต",\n  "sheet_synced": "Daily_Report"\n}',
+                        role: 'ตรวจคุณภาพ (AYB QC) บันทึกรายงานประจำวัน ตรวจ 5M ใช้ AYB Recovery และซิงก์เข้า Google Sheets',
+                        input: 'คำสั่งจาก AGENT 03: ขออัปเดตสถานะจริงโครงการสุขุมวิท 18 ควบคู่การตรวจ QC, การวางแผนและเช็ก 5M',
+                        process: 'เปิด AYB QC, Daily Report, Progress, AYB 5M และ AYB Recovery ตรวจคุณภาพงานโครงสร้าง 5 ชั้นตาม Checklist (ตรวจเหล็กเสริม + เตรียมคิวเทคอนกรีต + เช็ก 5M) และส่งเข้าตารางกลาง Google Sheets',
+                        output: '{\n  "project_id": "sukhumvit18",\n  "ayb_qc_status": "PASS (ตรวจลูกปูนหนุนเหล็กเรียบร้อย)",\n  "5m_check": "พร้อมเทคอนกรีต",\n  "sheet_synced": "Daily_Report"\n}',
                         sheetRow: {
                             tab: 'Daily_Report',
-                            date: '2026-12-21',
+                            date: '2026-12-24',
                             project_id: 'sukhumvit18',
-                            summary: 'ตรวจเหล็กเสริมและแบบหล่ออาคาร 5 ชั้น พร้อมเทคอนกรีตงวดถัดไป',
-                            delay: 'ปกติ (ตามแผน)'
+                            summary: 'AYB QC ผ่าน: ตรวจเหล็กเสริมและแบบหล่ออาคาร 5 ชั้น พร้อมเทคอนกรีตงวดถัดไป',
+                            delay: 'ปกติ (QC ผ่านตามแผน)'
                         }
                     },
                     cm: {
                         badge: 'AGENT 06 // SENIOR CM',
                         title: 'Senior CM (ผู้จัดการวิศวกรบริหารงานก่อสร้างอาวุโส)',
-                        role: 'คุมภาพรวมทุกโครงการ, เทียบ Progress กับ 5M, Recovery และ AYB Agent',
-                        input: 'รายงานหน้างานจาก AGENT 04 + ข้อมูล BOQ/5M/Cashflow จาก AGENT 03',
-                        process: 'ตรวจ Progress, AYB 5M, AYB Recovery และ AYB Agent เทียบแผนแม่บทใน AYB Planner ยืนยันว่ากำลังคน วัสดุ งบ วิธี และเครื่องจักร (5M) รองรับได้ทั้งงานใหม่และโครงการสุขุมวิท 18',
-                        output: '{\n  "overall_risk": "LOW",\n  "5m_status": "READY",\n  "action": "เดินหน้าเทคอนกรีตสุขุมวิท 18 และนัดคุยแบบลูกค้าใหม่",\n  "sheet_synced": "Progress"\n}',
+                        role: 'คุมภาพรวมทุกโครงการ, ตรวจ AYB QC, เทียบ Progress กับ 5M, Recovery และ AYB Agent',
+                        input: 'รายงานหน้างานและผล QC จาก AGENT 04 + ข้อมูล BOQ/5M/Cashflow จาก AGENT 03',
+                        process: 'ตรวจ AYB QC, Progress, AYB 5M, AYB Recovery และ AYB Agent เทียบแผนแม่บทใน AYB Planner ยืนยันว่าคุณภาพและกำลังคน วัสดุ งบ วิธี และเครื่องจักร (5M) รองรับได้ทั้งงานใหม่และโครงการสุขุมวิท 18',
+                        output: '{\n  "overall_risk": "LOW",\n  "ayb_qc_verified": true,\n  "5m_status": "READY",\n  "action": "เดินหน้าเทคอนกรีตสุขุมวิท 18 และนัดคุยแบบลูกค้าใหม่",\n  "sheet_synced": "Progress"\n}',
                         sheetRow: {
                             tab: 'Progress',
-                            date: '2026-12-21',
+                            date: '2026-12-24',
                             project_id: 'sukhumvit18',
-                            summary: 'ยืนยันคิวคอนกรีต + จัดสรรทีมช่างรองรับโครงการใหม่ได้ตามแผน',
+                            summary: 'ยืนยันผล AYB QC + คิวคอนกรีต + จัดสรรทีมช่างรองรับโครงการใหม่ได้ตามแผน',
                             delay: 'ไม่มีดีเลย์วิกฤต'
                         }
                     },
                     backoffice: {
                         badge: 'AGENT 05 // BACK OFFICE',
                         title: 'Back Office (แอดมินหลังบ้าน)',
-                        role: 'รวมรายงานจากทุกโต๊ะเป็นเช็กลิสต์รออนุมัติผู้บริหารและประสาน AYB Recovery / Agent',
+                        role: 'รวมรายงาน QC และข้อมูลทุกโต๊ะเป็นเช็กลิสต์รออนุมัติผู้บริหารและประสาน AYB QC / Recovery / Agent',
                         input: 'ข้อมูลสรุปครบทั้ง 5 โต๊ะก่อนหน้า (Sales, Design, PM, Site, Senior CM)',
-                        process: 'ใช้ AYB Recovery และ AYB Agent รวบรวมเอกสารและสร้างเช็กลิสต์สำหรับคุณธีร์: [1] อนุมัติภาพ/ข้อความตอบลูกค้าใหม่ [2] ตรวจ BOQ เบื้องต้น [3] รับทราบ Daily Report สุขุมวิท 18',
+                        process: 'ใช้ AYB QC, AYB Recovery และ AYB Agent รวบรวมเอกสารและสร้างเช็กลิสต์สำหรับคุณธีร์: [1] อนุมัติภาพ/ข้อความตอบลูกค้าใหม่ [2] ตรวจ BOQ เบื้องต้น [3] รับทราบผล AYB QC & Daily Report สุขุมวิท 18',
                         output: '{\n  "pipeline_status": "COMPLETED (6/6)",\n  "pending_approval": 3,\n  "ready_for_md": true\n}'
                     }
                 }
             },
             2: {
-                name: 'หน้างานสุขุมวิท 18 ดีเลย์จากฝนตก/คิววัสดุ ต้องไล่เช็ก 5M และแก้แผนข้ามฝ่าย',
+                name: 'หน้างานสุขุมวิท 18 ดีเลย์จากฝนตก/คิววัสดุ ต้องไล่เช็ก QC, 5M และแก้แผนข้ามฝ่าย',
                 steps: {
                     sales: {
                         badge: 'AGENT 01 // SALES',
                         title: 'Sales & Content (น้องการตลาด)',
                         role: 'เตรียมสื่อสารความคืบหน้าและบริหารความคาดหวังลูกค้าตามแผน AYB Recovery',
                         input: 'แจ้งเตือนหน้างาน: ฝนตกหนักทำให้คิวเทคอนกรีตสุขุมวิท 18 อาจขยับ',
-                        process: 'อ้างอิงกรอบวันกู้คืนแผนจาก AYB Recovery เพื่อเตรียมร่างข้อความอัปเดตสถานะเชิงบวกและโปร่งใสให้เจ้าของบ้าน (คุณกิตติ)',
+                        process: 'อ้างอิงผลตรวจคุณภาพ (AYB QC) และกรอบวันกู้คืนแผนจาก AYB Recovery เพื่อเตรียมร่างข้อความอัปเดตสถานะเชิงบวกและโปร่งใสให้เจ้าของบ้าน (คุณกิตติ)',
                         output: '{\n  "client_comms": "Draft Ready",\n  "tone": "สุภาพ ชัดเจน มืออาชีพ"\n}'
                     },
                     design: {
                         badge: 'AGENT 02 // DESIGN & LAW',
                         title: 'Design & Law (วิศวกรออกแบบ)',
-                        role: 'ตรวจข้อกำหนดเวลาทำงานในพื้นที่และงานที่สลับทำในร่มได้ตาม AYB Recovery',
+                        role: 'ตรวจข้อกำหนดเวลาทำงานในพื้นที่และงานที่สลับทำในร่มตาม AYB QC & Recovery',
                         input: 'แจ้งเตือนจากสถานการณ์ฝนตกหน้างานสุขุมวิท 18',
-                        process: 'เปิดระบบ Law และ AYB Recovery ตรวจเงื่อนไขเวลาขนส่ง/เสียงรบกวนในเขตสุขุมวิท เพื่อรองรับแผนเร่งรัดงานชดเชยในวันถัดไป',
-                        output: '{\n  "work_hour_limit": "คุมเสียงและเวลาเข้าซอย",\n  "indoor_task_alt": "งานประกอบเหล็กเสริม"\n}'
+                        process: 'เปิดระบบ Law, AYB QC และ AYB Recovery ตรวจเงื่อนไขเวลาขนส่ง/เสียงรบกวนในเขตสุขุมวิท เพื่อรองรับแผนเร่งรัดงานชดเชยในวันถัดไป',
+                        output: '{\n  "work_hour_limit": "คุมเสียงและเวลาเข้าซอย",\n  "indoor_task_alt": "งานประกอบเหล็กเสริม (ตรวจ QC ก่อนเท)"\n}'
                     },
                     pm: {
                         badge: 'AGENT 03 // PM & BOQ',
                         title: 'PM & BOQ (คุมงาน & ถอดแบบ/ราคา)',
-                        role: 'เช็กจุดคอขวด 5M, ใช้ AYB Recovery / AYB Agent และกระทบยอด Cashflow',
+                        role: 'เช็กจุดคอขวด 5M, ใช้ AYB QC / AYB Recovery / AYB Agent และกระทบยอด Cashflow',
                         input: 'ขอปรับคิวรถโม่ปูนและจัดซื้อวัสดุสำรองกรณีดีเลย์',
-                        process: 'เปิด AYB 5M, AYB Planner, Cashflow, AYB Recovery และ AYB Agent ตรวจหมวด Material/Machine ที่ต่ำกว่าเกณฑ์ ผลกระทบต่อวันเบิกงวดงาน และเตรียมแผนสั่งคอนกรีตล็อตสำรอง',
+                        process: 'เปิด AYB 5M, AYB Planner, Cashflow, AYB QC, AYB Recovery และ AYB Agent ตรวจหมวด Material/Machine ที่ต่ำกว่าเกณฑ์ ผลกระทบต่อวันเบิกงวดงาน และเตรียมแผนสั่งคอนกรีตล็อตสำรอง',
                         output: '{\n  "5m_bottleneck": "Material (คิวปูน) & Machine",\n  "cashflow_impact": "เลื่อนงวดรับ 2-3 วัน (รับได้)",\n  "backup_supplier": "พร้อมยืนยันคิว"\n}'
                     },
                     site: {
                         badge: 'AGENT 04 // SITE ENGINEER',
                         title: 'Site Engineer (โครงการสุขุมวิท 18 บ้านคุณกิตติ)',
-                        role: 'บันทึกปัญหาดีเลย์ อัปเดต 5M ใช้ AYB Recovery และซิงก์ Google Sheets',
+                        role: 'ตรวจ QC บันทึกปัญหาดีเลย์ อัปเดต 5M ใช้ AYB Recovery และซิงก์ Google Sheets',
                         input: 'ฝนตกหนักช่วงเช้าและคิวรถโม่ปูนเลื่อน 4 ชั่วโมง',
-                        process: 'เปิด Daily Report, Progress, AYB 5M และ AYB Recovery บันทึกเหตุดีเลย์และปรับคะแนนความพร้อม 5M พร้อมสลับให้ทีมช่างทำเหล็กในพื้นที่ร่มเพื่อลดเวลาสูญเปล่า และซิงก์เข้า Google Sheets',
-                        output: '{\n  "project_id": "sukhumvit18",\n  "issue_delay": "ฝนตกหนัก/คิวปูนเลื่อน",\n  "5m_updated": true,\n  "sheet_synced": "Daily_Report"\n}',
+                        process: 'เปิด AYB QC, Daily Report, Progress, AYB 5M และ AYB Recovery บันทึกเหตุดีเลย์และผลตรวจ QC/5M พร้อมสลับให้ทีมช่างทำเหล็กในพื้นที่ร่มเพื่อลดเวลาสูญเปล่า และซิงก์เข้า Google Sheets',
+                        output: '{\n  "project_id": "sukhumvit18",\n  "ayb_qc_status": "ตรวจเหล็กในร่ม/เตรียมจุด QC",\n  "issue_delay": "ฝนตกหนัก/คิวปูนเลื่อน",\n  "5m_updated": true,\n  "sheet_synced": "Daily_Report"\n}',
                         sheetRow: {
                             tab: 'Daily_Report',
-                            date: '2026-12-21',
+                            date: '2026-12-24',
                             project_id: 'sukhumvit18',
-                            summary: 'สลับทีมช่างผูกเหล็กเสริมในร่มแทนงานเทคอนกรีตชั่วคราว',
+                            summary: 'สลับทีมช่างผูกเหล็กเสริมในร่ม + บันทึกสถานะ AYB QC แทนงานเทคอนกรีตชั่วคราว',
                             delay: 'ฝนตกหนัก + คิวคอนกรีตเลื่อน 4 ชม.'
                         }
                     },
                     cm: {
                         badge: 'AGENT 06 // SENIOR CM',
                         title: 'Senior CM (ผู้จัดการวิศวกรบริหารงานก่อสร้างอาวุโส)',
-                        role: 'สั่งแผน Recovery Plan ข้ามฝ่ายผ่าน AYB Recovery & AYB Agent',
-                        input: 'รายงานดีเลย์และ 5M จาก AGENT 04 + ผลกระทบ Cashflow จาก AGENT 03',
-                        process: 'วิเคราะห์ใน AYB 5M, Progress, Planner, AYB Recovery และ AYB Agent ออกคำสั่ง Recovery Plan: ล็อกคิวคอนกรีตรอบเช้าสุดวันพรุ่งนี้ + เพิ่มชุดช่างจี้ปูนเร่งรัด และบันทึกเข้าแท็บ Progress',
-                        output: '{\n  "recovery_plan": "ล็อกคิวเช้ามืด + เพิ่มกำลังคน (5M)",\n  "delay_recovered": "ดึงกลับสู่แผนใน 2 วัน"\n}',
+                        role: 'ตรวจคุณภาพ QC และสั่งแผน Recovery Plan ข้ามฝ่ายผ่าน AYB QC, Recovery & AYB Agent',
+                        input: 'รายงานดีเลย์ ผล QC และ 5M จาก AGENT 04 + ผลกระทบ Cashflow จาก AGENT 03',
+                        process: 'วิเคราะห์ใน AYB QC, AYB 5M, Progress, Planner, AYB Recovery และ AYB Agent ออกคำสั่ง Recovery Plan: ล็อกคิวคอนกรีตรอบเช้าสุดวันพรุ่งนี้ + ตรวจ QC ก่อนเท + เพิ่มชุดช่างจี้ปูนเร่งรัด และบันทึกเข้าแท็บ Progress',
+                        output: '{\n  "recovery_plan": "ล็อกคิวเช้ามืด + ตรวจ QC + เพิ่มกำลังคน (5M)",\n  "delay_recovered": "ดึงกลับสู่แผนใน 2 วัน"\n}',
                         sheetRow: {
                             tab: 'Progress',
-                            date: '2026-12-21',
+                            date: '2026-12-24',
                             project_id: 'sukhumvit18',
-                            summary: 'ออก Recovery Plan: ล็อกคิวปูนรอบเช้า + เพิ่มชุดช่างเร่งงาน',
+                            summary: 'ออก Recovery Plan: ล็อกคิวปูนรอบเช้า + เช็ก AYB QC + เพิ่มชุดช่างเร่งงาน',
                             delay: 'คาดว่าดึงแผนกลับมาได้ภายใน 2 วัน'
                         }
                     },
                     backoffice: {
                         badge: 'AGENT 05 // BACK OFFICE',
                         title: 'Back Office (แอดมินหลังบ้าน)',
-                        role: 'รวมรายงานดีเลย์และแผนแก้ไขผ่าน AYB Recovery & Agent ส่งคุณธีร์อนุมัติ',
-                        input: 'แผนแก้ไขจาก Senior CM + ข้อความแจ้งลูกค้า + ผล Cashflow',
-                        process: 'ใช้ AYB Recovery และ AYB Agent สรุปชุดตัดสินใจเร่งด่วนสำหรับผู้บริหาร: [1] อนุมัติ Recovery Plan [2] อนุมัติส่งข้อความแจ้งคุณกิตติ [3] ยืนยันคิววัสดุสำรอง',
+                        role: 'รวมรายงาน QC, ดีเลย์ และแผนแก้ไขผ่าน AYB QC, Recovery & Agent ส่งคุณธีร์อนุมัติ',
+                        input: 'แผนแก้ไขจาก Senior CM + ผล AYB QC + ข้อความแจ้งลูกค้า + ผล Cashflow',
+                        process: 'ใช้ AYB QC, AYB Recovery และ AYB Agent สรุปชุดตัดสินใจเร่งด่วนสำหรับผู้บริหาร: [1] อนุมัติ Recovery Plan & QC [2] อนุมัติส่งข้อความแจ้งคุณกิตติ [3] ยืนยันคิววัสดุสำรอง',
                         output: '{\n  "pipeline_status": "COMPLETED (6/6)",\n  "urgent_approval": 3,\n  "ready_for_md": true\n}'
                     }
                 }
@@ -856,24 +883,24 @@
                         title: 'Design & Law (วิศวกรออกแบบ)',
                         role: 'ตรวจเงื่อนไขหน้างานและงานสลับทำตามบริบทจริง',
                         input: `บริบทจริง: ${cleanText}`,
-                        process: `เปิดระบบ Law (law/) และ AYB Recovery ตรวจข้อจำกัดพื้นที่/เวลาทำงาน และจัดลำดับงานที่ทำต่อเนื่องได้โดยไม่ติดเงื่อนไขพื้นที่`,
+                        process: `เปิดระบบ Law (law/), AYB QC และ AYB Recovery ตรวจข้อจำกัดพื้นที่/เวลาทำงาน และจัดลำดับงานที่ทำต่อเนื่องได้โดยไม่ติดเงื่อนไขพื้นที่`,
                         output: `{\n  "project_id": "${projectId}",\n  "law_check": "VERIFIED",\n  "work_mode": "${isDelayed ? 'สลับงานในร่ม/เร่งชดเชย' : 'เดินหน้าตามแบบ'}"\n}`
                     },
                     pm: {
                         badge: 'AGENT 03 // PM & BOQ',
                         title: 'PM & BOQ (คุมงาน & ถอดแบบ/ราคา • 5M)',
-                        role: 'วิเคราะห์จุดคอขวด 5M, Recovery และ AYB Agent จากข้อมูลจริง',
+                        role: 'วิเคราะห์จุดคอขวด 5M, QC, Recovery และ AYB Agent จากข้อมูลจริง',
                         input: `แผน ${pNum}% | จริง ${aNum}% | รายงาน: ${cleanText}`,
-                        process: `เปิด AYB 5M, AYB Planner, Cashflow, AYB Recovery และ AYB Agent วิเคราะห์จุดคอขวด 5M ได้: [${bottlenecks.join(', ')}] และกระทบยอดงบ/คิววัสดุตามจริง`,
+                        process: `เปิด AYB 5M, AYB Planner, Cashflow, AYB QC, AYB Recovery และ AYB Agent วิเคราะห์จุดคอขวด 5M ได้: [${bottlenecks.join(', ')}] และกระทบยอดงบ/คิววัสดุตามจริง`,
                         output: `{\n  "project_id": "${projectId}",\n  "planned_pct": ${pNum},\n  "actual_pct": ${aNum},\n  "variance_pct": ${diff},\n  "5m_bottlenecks": ${JSON.stringify(bottlenecks)}\n}`
                     },
                     site: {
                         badge: 'AGENT 04 // SITE ENGINEER',
-                        title: `Site Engineer (${projectId}) • 5M`,
-                        role: 'บันทึกรายงานประจำวัน ใช้ AYB Recovery และซิงก์เข้า Google Sheets',
+                        title: `Site Engineer (${projectId}) • 5M / QC`,
+                        role: 'ตรวจ AYB QC บันทึกรายงานประจำวัน ใช้ AYB Recovery และซิงก์เข้า Google Sheets',
                         input: cleanText,
-                        process: `เปิด Daily Report, Progress, AYB 5M และ AYB Recovery บันทึกสรุปหน้างานจริง จุดคอขวด [${bottlenecks.join(', ')}] และซิงก์เข้าแท็บ Daily_Report`,
-                        output: `{\n  "project_id": "${projectId}",\n  "actual_pct": ${aNum},\n  "5m_bottlenecks": ${JSON.stringify(bottlenecks)},\n  "sheet_synced": "Daily_Report"\n}`,
+                        process: `เปิด AYB QC, Daily Report, Progress, AYB 5M และ AYB Recovery บันทึกผลตรวจคุณภาพ/สรุปหน้างานจริง จุดคอขวด [${bottlenecks.join(', ')}] และซิงก์เข้าแท็บ Daily_Report`,
+                        output: `{\n  "project_id": "${projectId}",\n  "actual_pct": ${aNum},\n  "ayb_qc_checked": true,\n  "5m_bottlenecks": ${JSON.stringify(bottlenecks)},\n  "sheet_synced": "Daily_Report"\n}`,
                         sheetRow: {
                             tab: 'Daily_Report',
                             date: today,
@@ -884,29 +911,29 @@
                     },
                     cm: {
                         badge: 'AGENT 06 // SENIOR CM',
-                        title: 'Senior CM (บริหารงานก่อสร้างอาวุโส • 5M)',
-                        role: 'ประเมินความล่าช้าและออก Recovery Plan ผ่าน AYB Recovery & AYB Agent',
+                        title: 'Senior CM (บริหารงานก่อสร้างอาวุโส • 5M / QC)',
+                        role: 'ตรวจ QC ประเมินความล่าช้าและออก Recovery Plan ผ่าน AYB QC, Recovery & AYB Agent',
                         input: `ผลต่าง Progress ${diff}% + จุดคอขวด 5M [${bottlenecks.join(', ')}]`,
                         process: isDelayed
-                            ? `วิเคราะห์ใน Progress, AYB 5M, AYB Recovery และ AYB Agent: ความล่าช้า ${diff}% ควรออก Recovery Plan แก้หมวด [${bottlenecks.join(', ')}] และดึงกลับสู่แผนใน ${recoveryDays} วัน`
-                            : `วิเคราะห์ใน Progress, AYB 5M และ AYB Agent: งานเดินหน้าได้ตามเป้า (${diff >= 0 ? '+' : ''}${diff}%) คุม 5M ต่อเนื่อง`,
+                            ? `วิเคราะห์ใน AYB QC, Progress, AYB 5M, AYB Recovery และ AYB Agent: ความล่าช้า ${diff}% ควรออก Recovery Plan แก้หมวด [${bottlenecks.join(', ')}] และดึงกลับสู่แผนใน ${recoveryDays} วัน`
+                            : `วิเคราะห์ใน AYB QC, Progress, AYB 5M และ AYB Agent: งานเดินหน้าได้ตามเป้า (${diff >= 0 ? '+' : ''}${diff}%) คุม QC และ 5M ต่อเนื่อง`,
                         output: `{\n  "project_id": "${projectId}",\n  "risk_level": "${isDelayed ? (diff < -5 ? 'HIGH' : 'MEDIUM') : 'LOW'}",\n  "recovery_days": ${recoveryDays},\n  "5m_action": ${JSON.stringify(bottlenecks)}\n}`,
                         sheetRow: {
                             tab: 'Progress',
                             date: today,
                             project_id: projectId,
                             summary: isDelayed
-                                ? `Recovery Plan (${recoveryDays} วัน): แก้จุดคอขวด 5M [${bottlenecks.join(', ')}]`
-                                : `Progress ปกติ (${aNum}% vs แผน ${pNum}%) พร้อมเดินหน้าตามงวด`,
+                                ? `Recovery Plan (${recoveryDays} วัน): ตรวจ QC + แก้จุดคอขวด 5M [${bottlenecks.join(', ')}]`
+                                : `Progress & QC ปกติ (${aNum}% vs แผน ${pNum}%) พร้อมเดินหน้าตามงวด`,
                             delay: isDelayed ? `ช้ากว่าแผน ${diff}% (เป้าหมายแก้ใน ${recoveryDays} วัน)` : 'ปกติ'
                         }
                     },
                     backoffice: {
                         badge: 'AGENT 05 // BACK OFFICE',
                         title: 'Back Office (แอดมินหลังบ้าน)',
-                        role: 'สรุปรายการรออนุมัติจากข้อมูลจริงผ่าน AYB Recovery & AYB Agent ให้ผู้บริหาร',
+                        role: 'สรุปรายการรออนุมัติจากข้อมูลจริงผ่าน AYB QC, Recovery & AYB Agent ให้ผู้บริหาร',
                         input: `สรุปผลวิเคราะห์ทั้ง 5 โต๊ะของ ${projectId}`,
-                        process: `ใช้ AYB Recovery และ AYB Agent จัดทำเช็กลิสต์อนุมัติสำหรับผู้บริหาร: [1] ตรวจจุดคอขวด 5M (${bottlenecks.join(', ')}) [2] อนุมัติแผน Progress (${aNum}%/${pNum}%) [3] ตรวจบันทึกชีตกลาง`,
+                        process: `ใช้ AYB QC, AYB Recovery และ AYB Agent จัดทำเช็กลิสต์อนุมัติสำหรับผู้บริหาร: [1] ตรวจผล QC & จุดคอขวด 5M (${bottlenecks.join(', ')}) [2] อนุมัติแผน Progress (${aNum}%/${pNum}%) [3] ตรวจบันทึกชีตกลาง`,
                         output: `{\n  "project_id": "${projectId}",\n  "pipeline_status": "COMPLETED (6/6)",\n  "5m_bottlenecks": ${JSON.stringify(bottlenecks)},\n  "ready_for_md": true\n}`
                     }
                 }
@@ -926,7 +953,7 @@
             const bns = detect5MBottlenecks(rawText, Number(diff));
             document.getElementById('live-analysis-summary').textContent =
                 `วิเคราะห์แล้ว: ต่างจากแผน ${diff >= 0 ? '+' : ''}${diff}% • 5M: ${bns.join(', ')}`;
-            document.getElementById('mode-pill').textContent = '3D Live Case + AYB Recovery';
+            document.getElementById('mode-pill').textContent = '3D Live Case + AYB QC & Recovery';
 
             resetSimulation();
             addLog(`[LIVE CASE] วิเคราะห์ข้อมูลจริง ${projectId} (แผน ${planPct}% / จริง ${actualPct}%) จุด 5M: ${bns.join(', ')}`, 'text-cyan-300');
@@ -999,9 +1026,9 @@
             const sampleRows = [
                 {
                     tab: 'Daily_Report',
-                    report_date: '2026-12-21',
+                    report_date: '2026-12-24',
                     project_id: 'sukhumvit18',
-                    work_summary: 'ผูกเหล็กคานชั้น 3 และเตรียมแบบหล่อ โม่ปูนคิวบ่ายเลื่อน 3 ชม.',
+                    work_summary: 'ตรวจ AYB QC ผูกเหล็กคานชั้น 3 และเตรียมแบบหล่อ โม่ปูนคิวบ่ายเลื่อน 3 ชม.',
                     issue_delay: 'ฝนตกช่วงบ่าย + คิวคอนกรีตล่าช้า 3 ชม. (แผน 48% / จริง 43%)'
                 }
             ];
@@ -1075,10 +1102,10 @@
         const deskConfigs = {
             sales:      { x: -6.5, z: -3.5, color: 0x06b6d4, label: '01 SALES & CONTENT', sub: 'AYB Resort House', prop: 'house' },
             design:     { x:  0.0, z: -3.5, color: 0x8b5cf6, label: '02 DESIGN & LAW',    sub: 'CAD / Setback Law', prop: 'blueprint' },
-            pm:         { x:  6.5, z: -3.5, color: 0x10b981, label: '03 PM & BOQ • 5M',   sub: 'Planner / Recovery / Agent', prop: 'charts' },
-            site:       { x: -6.5, z:  3.8, color: 0xf59e0b, label: '04 SITE ENG • 5M',   sub: 'Sukhumvit 18 / Recovery', prop: 'building' },
-            cm:         { x:  0.0, z:  3.8, color: 0xfbbf24, label: '06 SENIOR CM • 5M',  sub: 'Recovery & Agent Hub', prop: 'command' },
-            backoffice: { x:  6.5, z:  3.8, color: 0xf43f5e, label: '05 BACK OFFICE',     sub: 'MD Approval / Recovery', prop: 'folders' }
+            pm:         { x:  6.5, z: -3.5, color: 0x10b981, label: '03 PM & BOQ • 5M',   sub: 'Planner / QC / Recovery', prop: 'charts' },
+            site:       { x: -6.5, z:  3.8, color: 0xf59e0b, label: '04 SITE ENG • QC/5M',sub: 'Sukhumvit 18 / QC / Rec', prop: 'building' },
+            cm:         { x:  0.0, z:  3.8, color: 0xfbbf24, label: '06 SENIOR CM • QC/5M',sub: 'QC / Recovery & Agent', prop: 'command' },
+            backoffice: { x:  6.5, z:  3.8, color: 0xf43f5e, label: '05 BACK OFFICE',     sub: 'MD Approval / QC / Rec', prop: 'folders' }
         };
 
         function createLabelTexture(title, subtitle, hexColor) {
@@ -1500,12 +1527,19 @@
 
             const linksBox = document.getElementById('detail-links');
             const links = githubLinks[id] || [];
-            linksBox.innerHTML = links.map(l => `
-                <a href="${l.url}?v=${Date.now()}" target="_blank" rel="noopener noreferrer"
-                   class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-950 border ${l.label.includes('Recovery') ? 'border-rose-500/50 text-rose-200 hover:bg-rose-500/20' : 'border-cyan-500/40 text-cyan-200 hover:bg-cyan-500/20'} transition inline-flex items-center gap-1">
-                    ↗ ${l.label}
-                </a>
-            `).join('');
+            linksBox.innerHTML = links.map(l => {
+                const styleClass = l.label.includes('QC')
+                    ? 'border-indigo-500/50 text-indigo-200 hover:bg-indigo-500/20'
+                    : (l.label.includes('Recovery')
+                        ? 'border-rose-500/50 text-rose-200 hover:bg-rose-500/20'
+                        : 'border-cyan-500/40 text-cyan-200 hover:bg-cyan-500/20');
+                return `
+                    <a href="${l.url}?v=${Date.now()}" target="_blank" rel="noopener noreferrer"
+                       class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-950 border ${styleClass} transition inline-flex items-center gap-1">
+                        ↗ ${l.label}
+                    </a>
+                `;
+            }).join('');
 
             if (moveCam && deskConfigs[id]) {
                 const cfg = deskConfigs[id];
